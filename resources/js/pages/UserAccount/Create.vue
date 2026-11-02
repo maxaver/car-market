@@ -1,6 +1,6 @@
 <template>
     <form @submit.prevent="register">
-        <div class="w-1/2 mx-auto">
+        <div class="mx-auto w-1/2">
             <div>
                 <label for="name" class="label">Your Name</label>
                 <input
@@ -63,8 +63,8 @@
 </template>
 
 <script setup>
-import { useForm, Link } from "@inertiajs/vue3";
-import { route } from "ziggy-js";
+import { useForm, Link } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 
 const form = useForm({
     name: null,
@@ -72,5 +72,5 @@ const form = useForm({
     password: null,
     password_confirmation: null,
 });
-const register = () => form.post(route("user-account.store"));
+const register = () => form.post(route('user-account.store'));
 </script>

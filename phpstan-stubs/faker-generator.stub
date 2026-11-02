@@ -1,0 +1,15 @@
+<?php
+
+namespace Faker;
+
+/**
+ * @method string[] vehicleArray()
+ * @method int biasedNumberBetween($min = 0, $max = 100, $function = 'sqrt')
+ * @method int numberBetween($int1 = 0, $int2 = 2147483647)
+ * @method string name()
+ * @method string safeEmail()
+ * @property string $vehicleType
+ */
+class Generator
+{
+}

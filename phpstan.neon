@@ -9,5 +9,7 @@ parameters:
         - config/
         - database/
         - routes/
+    stubFiles:
+        - phpstan-stubs/faker-generator.stub
 
     level: 7

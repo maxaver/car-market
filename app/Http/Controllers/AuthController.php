@@ -2,24 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use Inertia\Response;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function create()
+    public function create(): Response
     {
         return inertia('Auth/Login');
     }
-    public function store(Request $request)
+
+    public function store(Request $request): RedirectResponse
     {
-        if (!Auth::attempt($request->validate([
+        if (! Auth::attempt($request->validate([
             'email' => 'required|string|email',
-            'password' => 'required|string'
+            'password' => 'required|string',
         ]), true)) {
             throw ValidationException::withMessages([
-                'email' => 'Authentication failed'
+                'email' => 'Authentication failed',
             ]);
         }
 
@@ -27,7 +30,8 @@ class AuthController extends Controller
 
         return redirect()->intended('/seller/car');
     }
-    public function destroy(Request $request)
+
+    public function destroy(Request $request): RedirectResponse
     {
         Auth::logout();
         $request->session()->invalidate();

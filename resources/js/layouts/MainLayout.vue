@@ -1,35 +1,35 @@
 <template>
-    <header class="border-b border-gray-700 bg-blue-700 w-full">
+    <header class="w-full border-b border-gray-700 bg-blue-700">
         <div class="container md:mx-auto">
-            <nav class="flex flex-col md:grid md:grid-cols-3 p-4">
+            <nav class="flex flex-col p-4 md:grid md:grid-cols-3">
                 <div
-                    class="flex text-xl text-gray-200 font-bold text-center md:text-3xl items-center justify-center md:justify-start"
+                    class="flex items-center justify-center text-center text-xl font-bold text-gray-200 md:justify-start md:text-3xl"
                 >
                     <Link :href="route('main')">CarMarket</Link>
                 </div>
                 <div
-                    class="flex text-sm font-medium md:justify-center justify-between items-center gap-2 md:flex-row md:text-lg"
+                    class="flex items-center justify-between gap-2 text-sm font-medium md:flex-row md:justify-center md:text-lg"
                 >
                     <Link :href="route('car.index')">Cars For Sale</Link>
                     <Link
                         v-if="user"
                         :href="route('seller.car.create')"
-                        class="bg-purple-500 hover:bg-indigo-500 text-white font-medium p-2 rounded-md"
+                        class="rounded-md bg-purple-500 p-2 font-medium text-white hover:bg-indigo-500"
                         >Add New Car
                     </Link>
                 </div>
                 <div
                     v-if="user"
-                    class="flex md:flex-row justify-between md:justify-end items-center gap-4"
+                    class="flex items-center justify-between gap-4 md:flex-row md:justify-end"
                 >
                     <Link
-                        class="text-gray-500 relative pr-2 py-2 text-lg"
+                        class="relative py-2 pr-2 text-lg text-gray-500"
                         :href="route('notification.index')"
                     >
                         🔔
                         <div
                             v-if="notificationCount"
-                            class="absolute right-0 top-0 w-5 h-5 bg-red-400 text-white font-medium border border-gray-900 rounded-full text-xs text-center"
+                            class="absolute top-0 right-0 h-5 w-5 rounded-full border border-gray-900 bg-red-400 text-center text-xs font-medium text-white"
                         >
                             {{ notificationCount }}
                         </div>
@@ -50,7 +50,7 @@
                 </div>
                 <div
                     v-else
-                    class="flex items-center justify-end text-sm md:text-lg font-medium gap-2 md:justify-end"
+                    class="flex items-center justify-end gap-2 text-sm font-medium md:justify-end md:text-lg"
                 >
                     <Link :href="route('user-account.create')">Register</Link>/
 
@@ -59,10 +59,10 @@
             </nav>
         </div>
     </header>
-    <main class="container mx-auto p-4 w-full">
+    <main class="container mx-auto w-full p-4">
         <div
             v-if="flashSuccess"
-            class="mb-4 border rounded-md shadow-sm border-green-800 bg-green-900 text-white p-2"
+            class="mb-4 rounded-md border border-green-800 bg-green-900 p-2 text-white shadow-sm"
         >
             {{ flashSuccess }}
         </div>
@@ -71,9 +71,9 @@
 </template>
 
 <script setup>
-import { Link, usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
-import { route } from "ziggy-js";
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { route } from 'ziggy-js';
 
 const page = usePage();
 const flashSuccess = computed(() => page.props.flash.success);

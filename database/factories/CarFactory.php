@@ -2,12 +2,18 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use Faker\Provider\FakeCar;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Car;
+use Faker\Generator;
 
+/** 
+ * A Car factory for generating fake car data.
+ * 
+ * @extends Factory<Car>
+ */
 class CarFactory extends Factory
 {
-
     /**
      * Define the model's default state.
      *
@@ -15,15 +21,19 @@ class CarFactory extends Factory
      */
     public function definition(): array
     {
-        $this->faker->addProvider(new FakeCar($this->faker));
-        $v = $this->faker->vehicleArray();
+        /** @var Generator $faker */
+        $faker = $this->faker;
+
+        $faker->addProvider(new FakeCar($faker));
+
+        $v = $faker->vehicleArray();
 
         return [
-            'year' => $this->faker->biasedNumberBetween(2010, 2026, 'sqrt'),
+            'year' => $faker->biasedNumberBetween(2010, 2026, 'sqrt'),
             'brand' => $v['brand'],
             'model' => $v['model'],
-            'type' => $this->faker->vehicleType,
-            'price' => $this->faker->numberBetween(20000, 50000),
+            'type' => $faker->vehicleType,
+            'price' => $faker->numberBetween(20000, 50000),
         ];
     }
 }

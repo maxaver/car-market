@@ -44,8 +44,8 @@ class HandleInertiaRequests extends Middleware
                     'name' => $request->user()->name,
                     'email' => $request->user()->email,
                     'notificationCount' => $request->user()->unreadNotifications()->count(),
-                    'email_verified_at' => $request->user()->email_verified_at
-                ] : null
+                    'email_verified_at' => $request->user()->email_verified_at,
+                ] : null,
             ],
             'flash' => [
                 'success' => $request->session()->get('success'),

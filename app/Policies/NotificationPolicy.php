@@ -10,7 +10,7 @@ class NotificationPolicy
 {
     use HandlesAuthorization;
 
-    public function update(User $user, DatabaseNotification $databaseNotification)
+    public function update(User $user, DatabaseNotification $databaseNotification): bool
     {
         return $user->id === $databaseNotification->notifiable_id;
     }

@@ -40,17 +40,17 @@
 </template>
 
 <script setup>
-import { useForm } from "@inertiajs/vue3";
+import { useForm } from '@inertiajs/vue3';
 const props = defineProps({
     car: Object,
 });
 const form = useForm({
     price: props.car.price || 0,
     year: props.car.year || 0,
-    brand: props.car.brand || "",
-    model: props.car.model || "",
-    type: props.car.type || "",
+    brand: props.car.brand || '',
+    model: props.car.model || '',
+    type: props.car.type || '',
 });
 const update = () =>
-    form.put(route("seller.car.update", { car: props.car.id }));
+    form.put(route('seller.car.update', { car: props.car.id }));
 </script>

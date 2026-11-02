@@ -2,22 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Notifications\OfferMade;
-use App\Models\Offer;
-use Illuminate\Http\Request;
 use App\Models\Car;
+use App\Models\Offer;
+use App\Notifications\OfferMade;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 
 class CarOfferController extends Controller
 {
-    public function store(Car $car, Request $request)
+    /**
+     * Stores the offer in the db.
+     */
+    public function store(Car $car, Request $request): RedirectResponse
     {
-        $offer = $car->offers()->save(
-            Offer::make(
-                $request->validate([
-                    'amount' => 'required|integer|min:1|max:20000000'
-                ])
-            )->bidder()->associate($request->user())
-        );
+        $offer = new Offer($request->validate([
+            'amount' => 'required|integer|min:1|max:20000000',
+        ]));
+
+        $offer->bidder()->associate($request->user());
 
         $car->owner->notify(
             new OfferMade($offer)

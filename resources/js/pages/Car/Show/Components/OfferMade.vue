@@ -5,7 +5,7 @@
         <Price :price="offer.amount" class="text-3xl" />
 
         <section
-            class="mt-2 flex flex-col md:flex-row justify-between text-gray-500"
+            class="mt-2 flex flex-col justify-between text-gray-500 md:flex-row"
         >
             <div>Made on</div>
             <div class="font-medium">{{ offerMadeOn }}</div>
@@ -14,9 +14,9 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
-import Price from "@/components/Price.vue";
-import Box from "@/components/UI/Box.vue";
+import { computed } from 'vue';
+import Price from '@/components/Price.vue';
+import Box from '@/components/UI/Box.vue';
 
 const props = defineProps({
     offer: Object,

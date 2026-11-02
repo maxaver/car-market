@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use App\Models\Offer;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -49,7 +48,7 @@ class OfferMade extends Notification
             'offer_id' => $this->offer->id,
             'car_id' => $this->offer->car_id,
             'amount' => $this->offer->amount,
-            'bidder_id' => $this->offer->bidder_id
+            'bidder_id' => $this->offer->bidder_id,
         ];
     }
 }

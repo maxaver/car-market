@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Http\RedirectResponse;
 
 class NotificationSeenController extends Controller
 {
-    public function __invoke(DatabaseNotification $notification)
+    public function __invoke(DatabaseNotification $notification): RedirectResponse
     {
-        // $this->authorize('update', $notification);
         $notification->markAsRead();
 
         return redirect()->back()

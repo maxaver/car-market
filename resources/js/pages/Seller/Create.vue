@@ -42,14 +42,14 @@
 </template>
 
 <script setup>
-import { useForm } from "@inertiajs/vue3";
+import { useForm } from '@inertiajs/vue3';
 
 const form = useForm({
     price: 0,
     year: 0,
-    brand: "",
-    model: "",
-    type: "",
+    brand: '',
+    model: '',
+    type: '',
 });
-const create = () => form.post(route("seller.car.store"));
+const create = () => form.post(route('seller.car.store'));
 </script>

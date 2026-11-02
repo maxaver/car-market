@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -6,17 +6,17 @@
 @theme inline {
     --font-sans:
         Instrument Sans, ui-sans-serif, system-ui, sans-serif,
-        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-        "Noto Color Emoji";
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
 }
 
 @layer components {
     .label {
-        @apply block mb-1 text-white text-sm;
+        @apply mb-1 block text-sm text-white;
     }
 
     .input {
-        @apply block w-full p-2 rounded-md shadow-sm border border-gray-300 dark:border-gray-600 text-white;
+        @apply block w-full rounded-md border border-gray-300 p-2 text-white shadow-sm dark:border-gray-600;
     }
 
     .input-error {
@@ -24,23 +24,23 @@
     }
 
     .btn-primary {
-        @apply bg-indigo-600 hover:bg-indigo-500 text-white font-medium p-2 rounded-md;
+        @apply rounded-md bg-indigo-600 p-2 font-medium text-white hover:bg-indigo-500;
     }
 
     .input-filter-l {
-        @apply placeholder:text-gray-600 border border-gray-700 rounded-t-md rounded-l-md rounded-b-md rounded-r-none text-sm text-gray-400 bg-gray-800 p-2;
+        @apply rounded-t-md rounded-l-md rounded-r-none rounded-b-md border border-gray-700 bg-gray-800 p-2 text-sm text-gray-400 placeholder:text-gray-600;
     }
 
     .input-filter-r {
-        @apply placeholder:text-gray-600 p-2 border border-l-0 border-gray-700 rounded-t-md rounded-l-none rounded-b-md rounded-r-md text-sm font-medium text-gray-400 bg-gray-800;
+        @apply rounded-t-md rounded-l-none rounded-r-md rounded-b-md border border-l-0 border-gray-700 bg-gray-800 p-2 text-sm font-medium text-gray-400 placeholder:text-gray-600;
     }
 
     .btn-normal {
-        @apply bg-gray-600 hover:bg-gray-500 text-white font-medium p-2 rounded-md;
+        @apply rounded-md bg-gray-600 p-2 font-medium text-white hover:bg-gray-500;
     }
 
     .btn-outline {
-        @apply p-2 rounded-md border shadow-sm border-gray-800 hover:border-gray-700 hover:bg-gray-800;
+        @apply rounded-md border border-gray-800 p-2 shadow-sm hover:border-gray-700 hover:bg-gray-800;
     }
 
     .image-container {
