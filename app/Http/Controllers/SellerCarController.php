@@ -6,15 +6,13 @@ use App\Models\Car;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Response;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Response;
 
 class SellerCarController extends Controller
 {
     /**
      * Show the form for creating a new resource.
-     *
-     * @return Response
      */
     public function create(): Response
     {
@@ -24,14 +22,12 @@ class SellerCarController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @return RedirectResponse
      */
     public function store(Request $request): RedirectResponse
     {
         $request->user()->cars()->create(
             $request->validate([
-                'year' => 'required|integer|min:1970|max:' . (date('Y') + 1),
+                'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
                 'type' => 'required|string|max:255',
@@ -57,7 +53,7 @@ class SellerCarController extends Controller
     {
         $car->update(
             $request->validate([
-                'year' => 'required|integer|min:1970|max:' . (date('Y') + 1),
+                'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
                 'type' => 'required|string|max:255',

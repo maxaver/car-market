@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Offer;
 use Illuminate\Http\RedirectResponse;
 
-
 class SellerCarAcceptOfferController extends Controller
 {
     public function __invoke(Offer $offer): RedirectResponse

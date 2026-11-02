@@ -12,11 +12,8 @@ class CarPolicy
 
     /**
      * Determine whether the user can perform any action on the model.
-     * 
-     * @param User|null $user
-     * @return bool|null
      */
-    public function before(?User $user): bool|null
+    public function before(?User $user): ?bool
     {
         if ($user->is_admin) {
             return true;

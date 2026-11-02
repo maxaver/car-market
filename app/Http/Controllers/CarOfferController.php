@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Car;
 use App\Models\Offer;
 use App\Notifications\OfferMade;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class CarOfferController extends Controller
 {

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Response;
 use App\Models\Car;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Response;
 
 class CarController extends Controller
 {
@@ -34,8 +34,6 @@ class CarController extends Controller
 
     /**
      * Display the specified resource.
-     * 
-     * @param Car $car 
      */
     public function show(Car $car): Response
     {

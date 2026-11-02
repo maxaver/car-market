@@ -22,7 +22,7 @@ class Offer extends Model
 
     /**
      * Get the user that made the offer.
-     * 
+     *
      * @return BelongsTo<User, $this>
      */
     public function bidder(): BelongsTo
@@ -32,8 +32,8 @@ class Offer extends Model
 
     /**
      * Filters by the authenticated user.
-     * 
-     * @param Builder<Offer> $query
+     *
+     * @param  Builder<Offer>  $query
      * @return Builder<Offer>
      */
     #[Scope]
@@ -44,9 +44,8 @@ class Offer extends Model
 
     /**
      * Filters out the given offer.
-     * 
-     * @param Builder<Offer> $query
-     * @param Offer $offer
+     *
+     * @param  Builder<Offer>  $query
      * @return Builder<Offer>
      */
     public function scopeExcept(Builder $query, Offer $offer): Builder

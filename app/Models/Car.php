@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\CarFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,7 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Database\Factories\CarFactory;
 
 /**
  * @method static Builder<Car> withoutSold()
@@ -30,7 +30,7 @@ class Car extends Model
         'by_user_id',
     ];
 
-    /** @var string[] $sortable */
+    /** @var string[] */
     protected $sortable = [
         'price',
         'created_at',
@@ -53,8 +53,6 @@ class Car extends Model
     }
 
     /**
-     * 
-     * 
      * @return HasMany<Offer, $this>
      */
     public function offers(): HasMany
@@ -64,8 +62,8 @@ class Car extends Model
 
     /**
      * Returns most recent added cars.
-     * 
-     * @param Builder<Car> $query
+     *
+     * @param  Builder<Car>  $query
      * @return Builder<Car>
      */
     #[Scope]
@@ -76,13 +74,13 @@ class Car extends Model
 
     /**
      * Applies filters to the collection of cars.
-     * 
-     * @param Builder<Car> $query
+     *
+     * @param  Builder<Car>  $query
      * @param array{
-     * priceFrom?: string, 
-     * priceTo?: string, 
-     * deleted?: bool, 
-     * by?: string, 
+     * priceFrom?: string,
+     * priceTo?: string,
+     * deleted?: bool,
+     * by?: string,
      * order?: 'asc'|'desc'
      * } $filters
      * @return Builder<Car>
@@ -92,16 +90,16 @@ class Car extends Model
     {
         return $query->when(
             $filters['priceFrom'] ?? false,
-            fn($query, $value) => $query->where('price', '>=', $value)
+            fn ($query, $value) => $query->where('price', '>=', $value)
         )->when(
             $filters['priceTo'] ?? false,
-            fn($query, $value) => $query->where('price', '<=', $value)
+            fn ($query, $value) => $query->where('price', '<=', $value)
         )->when(
             $filters['deleted'] ?? false,
-            fn($query, $value) => $query->withTrashed()
+            fn ($query, $value) => $query->withTrashed()
         )->when(
             $filters['by'] ?? null,
-            fn($query, $value) => !in_array($value, $this->sortable)
+            fn ($query, $value) => ! in_array($value, $this->sortable)
                 ? $query :
                 $query->orderBy($value, $filters['order'] ?? 'desc')
         );
@@ -109,8 +107,8 @@ class Car extends Model
 
     /**
      * Returns collection of unsold cars.
-     * 
-     * @param Builder<Car> $query
+     *
+     * @param  Builder<Car>  $query
      * @return Builder<Car>
      */
     #[Scope]

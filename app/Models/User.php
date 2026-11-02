@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-
+use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,10 +11,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
-use Database\Factories\UserFactory;
 
 /**
- * 
  * @property int $id
  * @property string $name
  * @property string $email
@@ -30,6 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     use Notifiable;
 
     /**
@@ -45,10 +44,9 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-
     /**
      * Get the cars owned by the user.
-     * 
+     *
      * @return HasMany<Car, $this>
      */
     public function cars(): HasMany

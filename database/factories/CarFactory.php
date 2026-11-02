@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use Faker\Provider\FakeCar;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Car;
 use Faker\Generator;
+use Faker\Provider\FakeCar;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-/** 
+/**
  * A Car factory for generating fake car data.
- * 
+ *
  * @extends Factory<Car>
  */
 class CarFactory extends Factory

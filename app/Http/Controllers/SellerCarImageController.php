@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Car;
 use App\Models\CarImage;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Response;
-use Illuminate\Http\RedirectResponse;
 
 class SellerCarImageController extends Controller
 {

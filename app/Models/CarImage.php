@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use Database\Factories\CarFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Database\Factories\CarFactory;
 
 class CarImage extends Model
 {
@@ -18,7 +18,7 @@ class CarImage extends Model
 
     /**
      * Get the car that owns the image.
-     * 
+     *
      * @return BelongsTo<Car, $this>
      */
     public function car(): BelongsTo
