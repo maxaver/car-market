@@ -10,16 +10,16 @@
                     :min="min"
                     :max="max"
                     step="1000"
-                    class="mt-2 w-full h-4 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                    class="mt-2 h-4 w-full cursor-pointer appearance-none rounded-lg bg-gray-200 dark:bg-gray-700"
                 />
 
-                <button type="submit" class="btn-outline w-full mt-2 text-sm">
+                <button type="submit" class="btn-outline mt-2 w-full text-sm">
                     Make an Offer
                 </button>
                 {{ form.errors.amount }}
             </form>
         </div>
-        <div class="flex justify-between text-gray-500 mt-2">
+        <div class="mt-2 flex justify-between text-gray-500">
             <div>Difference</div>
             <div>
                 <Price :price="difference" />
@@ -29,11 +29,11 @@
 </template>
 
 <script setup>
-import Price from "@/components/Price.vue";
-import Box from "@/components/UI/Box.vue";
-import { useForm, usePage } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
-import { debounce } from "lodash-es";
+import Price from '@/components/Price.vue';
+import Box from '@/components/UI/Box.vue';
+import { useForm, usePage } from '@inertiajs/vue3';
+import { computed, watch } from 'vue';
+import { debounce } from 'lodash-es';
 
 const props = defineProps({
     carId: Number,
@@ -44,7 +44,7 @@ const form = useForm({
 });
 
 const makeOffer = () =>
-    form.post(route("car.offer.store", { car: props.carId }), {
+    form.post(route('car.offer.store', { car: props.carId }), {
         preserveScroll: true,
         preserveState: true,
     });
@@ -53,10 +53,10 @@ const difference = computed(() => form.amount - props.price);
 const min = computed(() => Math.round(props.price / 2));
 const max = computed(() => Math.round(props.price * 2));
 
-const emit = defineEmits(["offerUpdated"]);
+const emit = defineEmits(['offerUpdated']);
 
 watch(
     () => form.amount,
-    debounce((value) => emit("offerUpdated", value), 200),
+    debounce((value) => emit('offerUpdated', value), 200),
 );
 </script>

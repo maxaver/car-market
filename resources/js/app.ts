@@ -20,6 +20,6 @@ void createInertiaApp({
         delay: 0,
         color: 'white',
         includeCSS: true,
-        showSpinner: true
+        showSpinner: true,
     },
 });

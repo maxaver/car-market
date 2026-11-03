@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Offer;
+use Illuminate\Http\RedirectResponse;
 
 class SellerCarAcceptOfferController extends Controller
 {
-    public function __invoke(Offer $offer)
+    public function __invoke(Offer $offer): RedirectResponse
     {
 
         $car = $offer->car;
-        // $this->authorize('update', $car);
 
         // Accept selected offer
         $offer->update(['accepted_at' => now()]);

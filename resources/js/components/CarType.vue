@@ -1,6 +1,6 @@
 <template>
     <div>
-        <span class="font-bold text-sm capitalize">{{ car.type }}</span>
+        <span class="text-sm font-bold capitalize">{{ car.type }}</span>
     </div>
 </template>
 <script setup>

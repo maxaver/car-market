@@ -1,18 +1,18 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UserAccountController;
 use App\Http\Controllers\CarController;
-use App\Http\Controllers\SellerCarController;
-use App\Http\Controllers\SellerCarImageController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CarOfferController;
-use App\Http\Controllers\SellerCarAcceptOfferController;
+use App\Http\Controllers\IndexController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationSeenController;
+use App\Http\Controllers\SellerCarAcceptOfferController;
+use App\Http\Controllers\SellerCarController;
+use App\Http\Controllers\SellerCarImageController;
+use App\Http\Controllers\UserAccountController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
-use App\Http\Controllers\IndexController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [IndexController::class, 'show'])->name('main');
 

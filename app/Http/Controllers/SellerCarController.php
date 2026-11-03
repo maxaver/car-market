@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
 use App\Models\Car;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Response;
 
 class SellerCarController extends Controller
 {
     /**
      * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(): Response
     {
         // $this->authorize('create', Listing::class);
         return inertia('Seller/Create');
@@ -21,15 +22,12 @@ class SellerCarController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->user()->cars()->create(
             $request->validate([
-                'year' => 'required|integer|min:1970|max:' . (date('Y') + 1),
+                'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
                 'type' => 'required|string|max:255',
@@ -41,21 +39,21 @@ class SellerCarController extends Controller
             ->with('success', 'Car was added!');
     }
 
-    public function edit(Car $car)
+    public function edit(Car $car): Response
     {
         return inertia(
             'Seller/Edit',
             [
-                'car' => $car
+                'car' => $car,
             ]
         );
     }
 
-    public function update(Request $request, Car $car)
+    public function update(Request $request, Car $car): RedirectResponse
     {
         $car->update(
             $request->validate([
-                'year' => 'required|integer|min:1970|max:' . (date('Y') + 1),
+                'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
                 'type' => 'required|string|max:255',
@@ -67,26 +65,28 @@ class SellerCarController extends Controller
             ->with('success', 'Car was changed!');
     }
 
-
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $filters = [
             'deleted' => $request->boolean('deleted'),
-            ...$request->only(['by', 'order'])
+            ...$request->only(['by', 'order']),
         ];
+
+        /** @var User $user */
+        $user = Auth::user();
 
         return inertia('Seller/Index', [
             'filters' => $filters,
-            'cars' => Auth::user()->cars()
-                ->filter($filters)
+            'cars' => $user->cars()
+                ->filterCars($filters)
                 ->withCount('images')
                 ->withCount('offers')
                 ->paginate(5)
-                ->withQueryString()
+                ->withQueryString(),
         ]);
     }
 
-    public function destroy(Car $car)
+    public function destroy(Car $car): RedirectResponse
     {
         $car->delete();
 
@@ -94,14 +94,14 @@ class SellerCarController extends Controller
             ->with('success', 'Car deleted successfully.');
     }
 
-    public function restore(Car $car)
+    public function restore(Car $car): RedirectResponse
     {
         $car->restore();
 
         return redirect()->back()->with('success', 'Car was restored!');
     }
 
-    public function show(Car $car)
+    public function show(Car $car): Response
     {
         return inertia(
             'Seller/Show',

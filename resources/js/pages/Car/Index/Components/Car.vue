@@ -18,12 +18,12 @@
 </template>
 
 <script setup>
-import CarDetail from "@/components/CarDetail.vue";
-import { Link } from "@inertiajs/vue3";
-import Box from "@/components/UI/Box.vue";
-import CarType from "@/components/CarType.vue";
-import Price from "@/components/Price.vue";
-import { useMonthlyPayment } from "@/composables/useMonthlyPayment.js";
+import CarDetail from '@/components/CarDetail.vue';
+import { Link } from '@inertiajs/vue3';
+import Box from '@/components/UI/Box.vue';
+import CarType from '@/components/CarType.vue';
+import Price from '@/components/Price.vue';
+import { useMonthlyPayment } from '@/composables/useMonthlyPayment.js';
 const props = defineProps({
     car: Object,
 });

@@ -2,15 +2,15 @@
     <Box>
         <template #header>Upload New Images</template>
         <form @submit.prevent="upload">
-            <section class="flex flex-wrap items-center gap-2 my-4">
+            <section class="my-4 flex flex-wrap items-center gap-2">
                 <input
-                    class="min-w-0 border rounded-md file:px-4 file:py-2 border-gray-700 file::text-gray-400 file:border-0 file:bg-gray-800 file:font-medium file:hover:bg-gray-700 file:hover:cursor-pointer file:mr-4"
+                    class="file::text-gray-400 min-w-0 rounded-md border border-gray-700 file:mr-4 file:border-0 file:bg-gray-800 file:px-4 file:py-2 file:font-medium file:hover:cursor-pointer file:hover:bg-gray-700"
                     type="file"
                     multiple
                     @input="addFiles"
                 />
                 <button
-                    class="btn-outline disabled:opacity-25 disabled:cursor-not-allowed"
+                    class="btn-outline disabled:cursor-not-allowed disabled:opacity-25"
                     :disabled="!canUpload"
                     type="submit"
                 >
@@ -35,7 +35,7 @@
                 :key="image.id"
                 class="flex flex-col justify-between"
             >
-                <img :src="image.src" class="rounded-md uniform-image" />
+                <img :src="image.src" class="uniform-image rounded-md" />
                 <Link
                     :href="
                         route('seller.car.image.destroy', {
@@ -45,7 +45,7 @@
                     "
                     method="delete"
                     as="button"
-                    class="mt-2 btn-outline text-xs"
+                    class="btn-outline mt-2 text-xs"
                 >
                     Delete
                 </Link>
@@ -55,10 +55,10 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
-import { route } from "ziggy-js";
-import Box from "@/components/UI/Box.vue";
-import { useForm, router, Link } from "@inertiajs/vue3";
+import { computed } from 'vue';
+import { route } from 'ziggy-js';
+import Box from '@/components/UI/Box.vue';
+import { useForm, router, Link } from '@inertiajs/vue3';
 
 const imageErrors = computed(() => Object.values(form.errors));
 
@@ -73,8 +73,8 @@ const form = useForm({
 const canUpload = computed(() => form.images.length);
 
 const upload = () => {
-    form.post(route("seller.car.image.store", { car: props.car.id }), {
-        onSuccess: () => form.reset("images"),
+    form.post(route('seller.car.image.store', { car: props.car.id }), {
+        onSuccess: () => form.reset('images'),
     });
 };
 
@@ -84,5 +84,5 @@ const addFiles = (event) => {
     }
 };
 
-const reset = () => form.reset("images");
+const reset = () => form.reset('images');
 </script>

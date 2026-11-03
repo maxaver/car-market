@@ -1,6 +1,6 @@
 <template>
     <form>
-        <div class="mb-4 mt-4 flex flex-wrap gap-4">
+        <div class="mt-4 mb-4 flex flex-wrap gap-4">
             <div class="flex flex-nowrap items-center gap-2">
                 <input
                     id="deleted"
@@ -30,30 +30,30 @@
 </template>
 
 <script setup>
-import { reactive, watch, computed } from "vue";
-import { router } from "@inertiajs/vue3";
-import { route } from "ziggy-js";
-import { debounce } from "lodash-es";
+import { reactive, watch, computed } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
+import { debounce } from 'lodash-es';
 
 const sortLabels = {
     created_at: [
         {
-            label: "Latest",
-            value: "desc",
+            label: 'Latest',
+            value: 'desc',
         },
         {
-            label: "Oldest",
-            value: "asc",
+            label: 'Oldest',
+            value: 'asc',
         },
     ],
     price: [
         {
-            label: "Pricey",
-            value: "desc",
+            label: 'Pricey',
+            value: 'desc',
         },
         {
-            label: "Cheapest",
-            value: "asc",
+            label: 'Cheapest',
+            value: 'asc',
         },
     ],
 };
@@ -66,15 +66,15 @@ const props = defineProps({
 
 const filterForm = reactive({
     deleted: props.filters.deleted ?? false,
-    by: props.filters.by ?? "created_at",
-    order: props.filters.order ?? "desc",
+    by: props.filters.by ?? 'created_at',
+    order: props.filters.order ?? 'desc',
 });
 
 watch(
     filterForm,
     debounce(
         () =>
-            router.get(route("seller.car.index"), filterForm, {
+            router.get(route('seller.car.index'), filterForm, {
                 preserveState: true,
                 preserveScroll: true,
             }),

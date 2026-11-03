@@ -1,6 +1,6 @@
 <template>
     <form @submit.prevent="login">
-        <div class="w-1/2 mx-auto">
+        <div class="mx-auto w-1/2">
             <div>
                 <label for="email" class="label">E-mail</label>
                 <input
@@ -41,12 +41,12 @@
 </template>
 
 <script setup>
-import { useForm, Link } from "@inertiajs/vue3";
-import { route } from "ziggy-js";
+import { useForm, Link } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
 
 const form = useForm({
     email: null,
     password: null,
 });
-const login = () => form.post(route("login.store"));
+const login = () => form.post(route('login.store'));
 </script>

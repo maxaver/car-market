@@ -6,8 +6,6 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import path from 'path';
-import vueDevTools from 'vite-plugin-vue-devtools';
-
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -36,7 +34,9 @@ export default defineConfig({
     ]),
     resolve: {
         alias: {
-            'ziggy-js': path.resolve('vendor/tightenco/ziggy/dist/index.esm.js'),
+            'ziggy-js': path.resolve(
+                'vendor/tightenco/ziggy/dist/index.esm.js',
+            ),
         },
     },
     server: {

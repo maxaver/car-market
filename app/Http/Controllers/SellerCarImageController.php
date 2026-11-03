@@ -2,28 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Car;
 use App\Models\CarImage;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Response;
 
 class SellerCarImageController extends Controller
 {
-    public function create(Car $car)
+    public function create(Car $car): Response
     {
         $car->load(['images']);
+
         return inertia('Seller/CarImage/Create', ['car' => $car]);
     }
 
-    public function store(Car $car, Request $request)
+    public function store(Car $car, Request $request): RedirectResponse
     {
         if ($request->hasFile('images')) {
             $request->validate(
                 [
-                    'images.*' => 'mimes:jpeg,png,jpg|max:5000'
+                    'images.*' => 'mimes:jpeg,png,jpg|max:5000',
                 ],
                 [
-                    'images.*.mimes' => 'The file should be in one of these formats: .jpeg, .png, or .jpg'
+                    'images.*.mimes' => 'The file should be in one of these formats: .jpeg, .png, or .jpg',
                 ]
             );
             foreach ($request->file('images') as $file) {
@@ -36,7 +39,7 @@ class SellerCarImageController extends Controller
         return redirect()->back()->with('success', 'Images Uploaded!');
     }
 
-    public function destroy(Car $car, CarImage $image)
+    public function destroy(Car $car, CarImage $image): RedirectResponse
     {
         Storage::disk('public')->delete($image->filename);
         $image->delete();

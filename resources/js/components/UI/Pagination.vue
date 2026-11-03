@@ -3,7 +3,7 @@
         <template v-for="(link, index) in links" :key="index">
             <Link
                 v-if="link.url"
-                class="py-2 px-4 rounded-md"
+                class="rounded-md px-4 py-2"
                 :href="link.url"
                 :class="{
                     'bg-indigo-800 text-gray-300': link.active,
@@ -12,7 +12,7 @@
             />
             <span
                 v-else
-                class="py-2 px-4 rounded-md text-gray-400"
+                class="rounded-md px-4 py-2 text-gray-400"
                 v-html="link.label"
             />
         </template>
@@ -20,7 +20,7 @@
 </template>
 
 <script setup>
-import { Link } from "@inertiajs/vue3";
+import { Link } from '@inertiajs/vue3';
 defineProps({
     links: Array,
 });
