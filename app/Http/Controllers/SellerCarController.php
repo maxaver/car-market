@@ -41,6 +41,8 @@ class SellerCarController extends Controller
 
     public function edit(Car $car): Response
     {
+        abort_unless($car->by_user_id === Auth::id(), 403);
+
         return inertia(
             'Seller/Edit',
             [
@@ -51,6 +53,8 @@ class SellerCarController extends Controller
 
     public function update(Request $request, Car $car): RedirectResponse
     {
+        abort_unless($car->by_user_id === Auth::id(), 403);
+
         $car->update(
             $request->validate([
                 'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
@@ -88,6 +92,8 @@ class SellerCarController extends Controller
 
     public function destroy(Car $car): RedirectResponse
     {
+        abort_unless($car->by_user_id === Auth::id(), 403);
+
         $car->delete();
 
         return redirect()->back()
@@ -96,6 +102,9 @@ class SellerCarController extends Controller
 
     public function restore(Car $car): RedirectResponse
     {
+        abort_unless($car->by_user_id === Auth::id(), 403);
+        abort_unless($car->trashed(), 404);
+
         $car->restore();
 
         return redirect()->back()->with('success', 'Car was restored!');
@@ -103,6 +112,8 @@ class SellerCarController extends Controller
 
     public function show(Car $car): Response
     {
+        abort_unless($car->by_user_id === Auth::id(), 403);
+
         return inertia(
             'Seller/Show',
             ['car' => $car->load('offers', 'offers.bidder')]

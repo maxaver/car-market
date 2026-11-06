@@ -31,7 +31,7 @@ Route::resource('notification', NotificationController::class)
 Route::put(
     'notification/{notification}/seen',
     NotificationSeenController::class
-)->middleware('auth')->name('notification.seen');
+)->middleware('auth', 'verified')->name('notification.seen');
 
 Route::get('/email/verify', function () {
     return inertia('Auth/VerifyEmail');
@@ -63,8 +63,7 @@ Route::prefix('seller')
                 [SellerCarController::class, 'restore']
             )->withTrashed();
         Route::resource('car', SellerCarController::class)
-            // ->only(['index', 'destroy', 'edit', 'update', 'create', 'store'])
-            ->withTrashed();
+            ->withTrashed(['show', 'edit', 'update', 'destroy']);
         Route::name('offer.accept')
             ->put(
                 'offer/{offer}/accept',

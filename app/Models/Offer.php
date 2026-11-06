@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Offer extends Model
 {
-    protected $fillable = ['amount', 'accepted_at', 'rejected_at'];
+    protected $fillable = ['amount', 'accepted_at', 'rejected_at', 'bidder_id'];
 
     /**
      * @return BelongsTo<Car, $this>

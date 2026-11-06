@@ -37,6 +37,8 @@ class CarController extends Controller
      */
     public function show(Car $car): Response
     {
+        abort_if($car->sold_at !== null, 404);
+
         $car->load(['images']);
         $offer = ! Auth::user() ?
             null : $car->offers()->byMe()->first();

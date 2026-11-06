@@ -2,16 +2,11 @@
 
 namespace App\Models;
 
-use Database\Factories\CarFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CarImage extends Model
 {
-    /** @use HasFactory<CarFactory> */
-    use HasFactory;
-
     protected $fillable = ['filename'];
 
     protected $appends = ['src'];

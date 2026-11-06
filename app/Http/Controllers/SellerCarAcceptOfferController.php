@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Offer;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
 class SellerCarAcceptOfferController extends Controller
 {
@@ -11,6 +12,10 @@ class SellerCarAcceptOfferController extends Controller
     {
 
         $car = $offer->car;
+
+        $car = $offer->car;
+
+        abort_unless($car->by_user_id === Auth::id(), 403);
 
         // Accept selected offer
         $offer->update(['accepted_at' => now()]);

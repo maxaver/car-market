@@ -34,6 +34,7 @@ class CarFactory extends Factory
             'model' => $v['model'],
             'type' => $faker->vehicleType,
             'price' => $faker->numberBetween(20000, 50000),
+            'by_user_id' => $faker->numberBetween(1, 10),
         ];
     }
 }
