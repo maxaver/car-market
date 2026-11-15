@@ -5,27 +5,35 @@ namespace App\Http\Controllers;
 use App\Models\Offer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class SellerCarAcceptOfferController extends Controller
 {
     public function __invoke(Offer $offer): RedirectResponse
     {
 
-        $car = $offer->car;
+        DB::transaction(function () use ($offer): void {
+            $car = $offer->car()->lockForUpdate()->firstOrFail();
 
-        $car = $offer->car;
+            abort_unless($car->by_user_id === Auth::id(), 403);
 
-        abort_unless($car->by_user_id === Auth::id(), 403);
+            $selectedOffer = $car->offers()->lockForUpdate()->findOrFail($offer->id);
 
-        // Accept selected offer
-        $offer->update(['accepted_at' => now()]);
+            abort_if($car->sold_at !== null, 409);
+            abort_if($selectedOffer->accepted_at !== null || $selectedOffer->rejected_at !== null, 409);
 
-        $car->sold_at = now();
-        $car->save();
+            $now = now();
 
-        // Reject all other offers
-        $car->offers()->except($offer)
-            ->update(['rejected_at' => now()]);
+            $selectedOffer->update(['accepted_at' => $now]);
+
+            $car->sold_at = $now;
+            $car->save();
+
+            $car->offers()->except($selectedOffer)
+                ->whereNull('accepted_at')
+                ->whereNull('rejected_at')
+                ->update(['rejected_at' => $now]);
+        });
 
         return redirect()->back()
             ->with(
