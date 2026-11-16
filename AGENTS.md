@@ -5,6 +5,7 @@
 Car Market is a Laravel application built as a portfolio project.
 
 ### Technology stack
+
 - PHP 8.5 and Laravel 13
 - Vue 3 with Inertia.js
 - TypeScript and Tailwind CSS 4
