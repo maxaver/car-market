@@ -63,7 +63,7 @@ test('notifications are paginated ten per page', function () {
     foreach (range(1, 11) as $amount) {
         $offer = $car->offers()->create([
             'amount' => 20000 + $amount,
-            'bidder_id' => $user->id,
+            'bidder_id' => User::factory()->create()->id,
         ]);
 
         $user->notify(new OfferMade($offer));
