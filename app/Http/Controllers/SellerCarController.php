@@ -31,7 +31,7 @@ class SellerCarController extends Controller
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
                 'type' => 'required|string|max:255',
-                'price' => 'required|integer',
+                'price' => 'required|integer|min:0|max:4294967295',
             ])
         );
 
@@ -61,7 +61,7 @@ class SellerCarController extends Controller
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
                 'type' => 'required|string|max:255',
-                'price' => 'required|integer',
+                'price' => 'required|integer|min:0|max:4294967295',
             ])
         );
 
