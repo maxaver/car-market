@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 
 class SellerCarController extends Controller
@@ -42,6 +43,7 @@ class SellerCarController extends Controller
     public function edit(Car $car): Response
     {
         abort_unless($car->by_user_id === Auth::id(), 403);
+        abort_if($car->sold_at !== null || $car->trashed(), 403);
 
         return inertia(
             'Seller/Edit',
@@ -53,17 +55,22 @@ class SellerCarController extends Controller
 
     public function update(Request $request, Car $car): RedirectResponse
     {
-        abort_unless($car->by_user_id === Auth::id(), 403);
+        DB::transaction(function () use ($request, $car): void {
+            $car = Car::withTrashed()->lockForUpdate()->findOrFail($car->id);
 
-        $car->update(
-            $request->validate([
-                'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
-                'brand' => 'required|string|max:255',
-                'model' => 'required|string|max:255',
-                'type' => 'required|string|max:255',
-                'price' => 'required|integer|min:0|max:4294967295',
-            ])
-        );
+            abort_unless($car->by_user_id === Auth::id(), 403);
+            abort_if($car->sold_at !== null || $car->trashed(), 403);
+
+            $car->update(
+                $request->validate([
+                    'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
+                    'brand' => 'required|string|max:255',
+                    'model' => 'required|string|max:255',
+                    'type' => 'required|string|max:255',
+                    'price' => 'required|integer|min:0|max:4294967295',
+                ])
+            );
+        });
 
         return redirect()->route('seller.car.index')
             ->with('success', 'Car was changed!');

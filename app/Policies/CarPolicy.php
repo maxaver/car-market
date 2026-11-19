@@ -56,6 +56,7 @@ class CarPolicy
     public function update(User $user, Car $car): bool
     {
         return $car->sold_at === null
+            && ! $car->trashed()
             && ($user->id === $car->by_user_id);
     }
 
