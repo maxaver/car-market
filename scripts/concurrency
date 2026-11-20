@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+"""Fixed-scope lifecycle for the disposable concurrency environment (stdlib only)."""
+
+import base64
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import stat
+import subprocess
+import sys
+from typing import NamedTuple, Optional
+
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE = ROOT / ".concurrency"
+PROJECT = "car-market-concurrency"
+SOCKET = "unix:///var/run/docker.sock"
+COMPOSE_FILE = ROOT / "docker-compose.concurrency.yml"
+NETWORK = PROJECT + "_concurrency"
+LOCK_NAME = PROJECT + "-var-run-docker.sock.lock"
+MARKER = "car-market-concurrency-v1\n"
+SERVICES = {"concurrency-db", "runner"}
+INACTIVE = {"exited", "dead"}
+ENV = {key: os.environ[key] for key in ("PATH", "HOME", "LANG") if key in os.environ}
+ENV.update(CONCURRENCY_UID=str(os.getuid()), CONCURRENCY_GID=str(os.getgid()))
+DOCKER = ["docker", "--host", SOCKET]
+COMPOSE = DOCKER + [
+    "compose",
+    "--project-name", PROJECT, "--env-file", "/dev/null",
+    "--file", str(COMPOSE_FILE),
+]
+
+
+class Refusal(RuntimeError):
+    """Only wrapper-written diagnostics may be shown to the operator."""
+
+
+class ProjectContainer(NamedTuple):
+    service: str
+    status: str
+    network_id: Optional[str]
+
+
+def require(condition, message):
+    if not condition:
+        raise Refusal(message)
+
+
+def docker_result(operation, args, lock_fd, *, timeout=None):
+    try:
+        return subprocess.run(
+            args, cwd=ROOT, env=ENV, stdin=subprocess.DEVNULL,
+            capture_output=True, pass_fds=(lock_fd,), check=False, timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        raise Refusal(f"Docker {operation} exceeded its deadline. Follow the interrupted operation runbook.") from None
+    except (OSError, subprocess.SubprocessError):
+        raise Refusal(f"Docker could not complete {operation}.") from None
+
+
+def run(operation, args, lock_fd):
+    result = docker_result(operation, args, lock_fd)
+    require(result.returncode == 0, f"Docker {operation} failed (exit {result.returncode}). Diagnostics suppressed.")
+    return result.stdout
+
+
+def run_tests(args, lock_fd):
+    result = docker_result("test", args, lock_fd, timeout=90)
+    responses = {
+        0: b"CONCURRENCY_TEST_PASSED\n",
+        10: b"CONCURRENCY_TEST_FAILED\n",
+        11: b"CONCURRENCY_TEST_TIMEOUT\n",
+        12: b"CONCURRENCY_TEST_INTERRUPTED\n",
+    }
+    response = responses.get(result.returncode)
+    require(response is not None, f"Docker test failed (exit {result.returncode}). Diagnostics suppressed.")
+    pattern = re.escape(response)
+    if result.returncode != 0:
+        pattern += rb"(?:FIXTURE (concurrency:row-lock:[0-9a-f]{32}) ([0-9a-f]{32})\n)?"
+    match = re.fullmatch(pattern, result.stdout)
+    require(match is not None, "Unexpected concurrency test response. Diagnostics suppressed.")
+    if result.returncode != 0 and match[1] is not None:
+        print(f"Fixture may remain: key {match[1].decode('ascii')}, owner {match[2].decode('ascii')}.")
+    if result.returncode in (11, 12):
+        reason = "exceeded the suite deadline" if result.returncode == 11 else "was interrupted"
+        raise Refusal(f"Concurrency test {reason}. Follow the interrupted operation runbook.")
+    return result.returncode
+
+
+def decode_json(output, kind, operation):
+    try:
+        value = json.loads(output)
+    except (ValueError, RecursionError):
+        raise Refusal(f"Docker {operation} returned invalid JSON.") from None
+    require(isinstance(value, kind), f"Docker {operation} returned an unexpected JSON structure.")
+    return value
+
+
+def object_field(parent, key, operation, default=None):
+    value = parent.get(key, default)
+    require(isinstance(value, dict), f"Docker {operation} returned an unexpected object field.")
+    return value
+
+
+def resource_ids(output):
+    fields = output.split()
+    require(len(fields) == len(set(fields)) and all(re.fullmatch(rb"[0-9a-f]{64}", field) for field in fields), "Docker returned invalid resource IDs.")
+    return [field.decode("ascii") for field in fields]
+
+
+def reject_environment():
+    prefixes = ("COMPOSE_", "DOCKER_", "DB_", "DATABASE_", "MYSQL_", "MARIADB_", "CONCURRENCY_")
+    unsafe = [key for key in os.environ if (
+        key.startswith(prefixes)
+        or (key.startswith("APP_") and ("CACHE" in key or key in ("APP_ENV", "APP_KEY", "APP_BASE_PATH")))
+        or key in ("PHPRC", "PHP_INI_SCAN_DIR", "CONCURRENCY_RUNNER")
+    )]
+    require(not unsafe, "Unset inherited configuration variables: " + ", ".join(sorted(unsafe)))
+
+
+def validate_owner():
+    require(STATE.is_dir() and not STATE.is_symlink(), "Run prepare first; state must be a real directory.")
+    require(STATE.stat().st_uid == os.getuid(), "State directory has a different owner.")
+    require(stat.S_IMODE(STATE.stat().st_mode) == 0o700, "State directory must have mode 0700.")
+    owner = STATE / "owner"
+    require(not owner.is_symlink() and owner.is_file(), "Missing or unsafe state ownership marker.")
+    require(owner.read_text() == MARKER + str(ROOT) + "\n", "Unrecognized state directory.")
+
+
+def raise_walk_error(error):
+    raise error
+
+
+def validate_tree():
+    # Refuse links and mount points, including same-filesystem bind mounts.
+    escaped_state = os.fsencode(STATE)
+    for mount in Path("/proc/self/mountinfo").read_bytes().splitlines():
+        mount_point = re.sub(rb"\\([0-7]{3})", lambda match: bytes([int(match[1], 8)]), mount.split()[4])
+        require(mount_point != escaped_state and not mount_point.startswith(escaped_state + b"/"), "Mounted paths are forbidden in concurrency state.")
+    for directory, dirs, files in os.walk(STATE, onerror=raise_walk_error, followlinks=False):
+        for name in dirs + files:
+            path = Path(directory) / name
+            require(not path.is_symlink(), "Symlinks are forbidden in concurrency state.")
+            require(path.is_dir() or path.is_file(), "Special files are forbidden in concurrency state.")
+
+
+def validate_preparation():
+    validate_owner()
+    validate_tree()
+    require((STATE / "prepared").is_file(), "Preparation is incomplete. Use destroy, then prepare.")
+    for name in ("build/Dockerfile", "source/vendor/autoload.php", "source/bootstrap/app.php", "source/docker/concurrency/entrypoint.php"):
+        require((STATE / name).is_file(), "Prepared source or build files are missing.")
+
+
+def exclusive_network_id(container):
+    settings = container.get("NetworkSettings")
+    networks = settings.get("Networks") if isinstance(settings, dict) else None
+    if not isinstance(networks, dict) or set(networks) != {NETWORK}:
+        return None
+    attachment = networks[NETWORK]
+    network_id = attachment.get("NetworkID") if isinstance(attachment, dict) else None
+    return network_id if isinstance(network_id, str) else None
+
+
+def project_containers(lock_fd):
+    operation = "container listing"
+    ids = resource_ids(run(operation, DOCKER + ["ps", "--all", "--quiet", "--no-trunc", "--filter", f"label=com.docker.compose.project={PROJECT}"], lock_fd))
+    if not ids:
+        return {}
+    operation = "container inspection"
+    containers = decode_json(run(operation, DOCKER + ["container", "inspect"] + ids, lock_fd), list, operation)
+    verified = {}
+    for item in containers:
+        require(isinstance(item, dict) and item.get("Id") in ids, "Unexpected container inspection result.")
+        container_id = item["Id"]
+        require(container_id not in verified, "Duplicate container inspection result.")
+        config = object_field(item, "Config", operation)
+        labels = object_field(config, "Labels", operation)
+        require(labels.get("com.docker.compose.project") == PROJECT, "Unexpected container project.")
+        service = labels.get("com.docker.compose.service")
+        require(isinstance(service, str) and service in SERVICES, "Unexpected project service; refusing lifecycle action.")
+        require(labels.get("com.docker.compose.project.working_dir") == str(ROOT), "Project name is owned by another working directory.")
+        require(labels.get("com.docker.compose.project.config_files") == str(COMPOSE_FILE), "Project uses an unexpected Compose file.")
+        state = object_field(item, "State", operation)
+        status = state.get("Status")
+        require(status in ("created", "running", "paused", "restarting", "removing", "exited", "dead") and type(state.get("Running")) is bool, "Unexpected container state.")
+        require(status not in INACTIVE or not state["Running"], "Inconsistent container state.")
+        verified[container_id] = ProjectContainer(service, status, exclusive_network_id(item))
+    require(set(verified) == set(ids), "Incomplete container inspection result.")
+    return verified
+
+
+def idle(containers):
+    require(not any(container.service == "runner" and container.status not in INACTIVE for container in containers.values()), "A runner is active or awaiting startup. Wait for it to exit or reconcile it first.")
+
+
+def project_network(lock_fd, containers):
+    operation = "network listing"
+    ids = resource_ids(run(operation, DOCKER + ["network", "ls", "--quiet", "--no-trunc", "--filter", f"name=^{NETWORK}$"], lock_fd))
+    if not ids:
+        return None
+    require(len(ids) == 1, "More than one network matches the concurrency project.")
+    operation = "network inspection"
+    inspected = decode_json(run(operation, DOCKER + ["network", "inspect", ids[0]], lock_fd), list, operation)
+    require(len(inspected) == 1 and isinstance(inspected[0], dict), "Unexpected network inspection result.")
+    network = inspected[0]
+    require(network.get("Id") == ids[0] and network.get("Name") == NETWORK and network.get("Internal") is True and network.get("Driver") == "bridge", "Unexpected concurrency network identity.")
+    labels = object_field(network, "Labels", operation)
+    require(labels.get("com.docker.compose.project") == PROJECT and labels.get("com.docker.compose.network") == "concurrency", "Network is not owned by the concurrency project.")
+    endpoints = object_field(network, "Containers", operation)
+    require(set(endpoints) <= set(containers), "The concurrency network has an unverified attachment.")
+    return ids[0]
+
+
+def validate_secret_mounts(service_name, secrets):
+    expected_secrets = {"root_password", "test_password"} if service_name == "concurrency-db" else {"test_password", "app_key"}
+    require(isinstance(secrets, list) and len(secrets) == len(expected_secrets), "Unexpected secret access.")
+    for secret in secrets:
+        require(isinstance(secret, dict) and isinstance(secret.get("source"), str), "Unexpected Compose secret structure.")
+        source = secret["source"]
+        require(source in expected_secrets and secret.get("target") == f"/run/secrets/{source}", "Unexpected secret access.")
+        expected_secrets.remove(source)
+
+
+def validate_compose(lock_fd):
+    operation = "Compose configuration"
+    config = decode_json(run(operation, COMPOSE + ["config", "--format", "json"], lock_fd), dict, operation)
+    require(config.get("name") == PROJECT, "Unexpected project name.")
+    services = object_field(config, "services", operation)
+    require(set(services) == SERVICES, "Unexpected services.")
+    require(not object_field(config, "volumes", operation, {}), "Persistent volumes are forbidden.")
+    networks = object_field(config, "networks", operation)
+    require(set(networks) == {"concurrency"}, "Unexpected network.")
+    network = object_field(networks, "concurrency", operation)
+    require(network.get("internal") is True and not network.get("external"), "Network must be internal and project-owned.")
+    require(network.get("name") == NETWORK, "Unexpected network name.")
+    for name in services:
+        service = object_field(services, name, operation)
+        require(not any(service.get(key) for key in ("ports", "network_mode", "privileged", "container_name", "env_file", "devices", "volumes_from", "external_links")), "Unsafe service configuration.")
+        require(set(object_field(service, "networks", operation)) == {"concurrency"}, "Unexpected service network.")
+        mounts = service.get("volumes", [])
+        require(isinstance(mounts, list) and all(isinstance(mount, dict) for mount in mounts), "Unexpected Compose mount structure.")
+        validate_secret_mounts(name, service.get("secrets"))
+        if name == "concurrency-db":
+            require(
+                set(service) <= {"image", "hostname", "restart", "environment", "command", "secrets", "tmpfs", "networks", "healthcheck", "entrypoint"}
+                and service.get("entrypoint") is None,
+                "Unexpected database service options.",
+            )
+            require(service.get("image") == "mariadb:10.8.3" and service.get("hostname") == "cm-concurrency-db", "Unexpected database identity.")
+            require(not mounts, "Database mounts are forbidden; use tmpfs only.")
+            require(service.get("environment") == {
+                "MARIADB_DATABASE": "car_market_concurrency", "MARIADB_USER": "cm_concurrency",
+                "MARIADB_PASSWORD_FILE": "/run/secrets/test_password",
+                "MARIADB_ROOT_PASSWORD_FILE": "/run/secrets/root_password", "MARIADB_ROOT_HOST": "localhost",
+            }, "Unexpected database environment.")
+            require(service.get("tmpfs") == ["/var/lib/mysql:rw,nosuid,nodev,size=1g"], "Database storage must be disposable tmpfs.")
+            require(service.get("command") == ["--default-storage-engine=InnoDB", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"], "Unexpected database startup options.")
+        else:
+            require(set(service) <= {"build", "image", "working_dir", "entrypoint", "command", "read_only", "user", "init", "cap_drop", "security_opt", "environment", "volumes", "tmpfs", "secrets", "networks", "depends_on"}, "Unexpected runner service options.")
+            require(service.get("read_only") is True, "Runner filesystem must be read-only.")
+            require(service.get("user") == f"{os.getuid()}:{os.getgid()}" and os.getuid() != 0, "Runner must use the non-root host UID/GID.")
+            require(service.get("working_dir") == "/var/www" and service.get("init") is True and service.get("image") == "car-market-concurrency-php:local", "Unexpected runner configuration.")
+            require(service.get("environment") == {"CONCURRENCY_RUNNER": "1"}, "Unexpected runner environment.")
+            require(service.get("entrypoint") == ["php", "/var/www/docker/concurrency/entrypoint.php"], "Unexpected runner entrypoint.")
+            require(len(mounts) == 1 and mounts[0].get("type") == "bind" and mounts[0].get("source") == str(STATE / "source") and mounts[0].get("target") == "/var/www" and mounts[0].get("read_only") is True, "Unexpected runner mount.")
+            build = object_field(service, "build", operation)
+            require(build.get("context") == str(STATE / "build"), "Unsafe build context.")
+            require(set(build) <= {"context", "dockerfile"} and build.get("dockerfile") == "Dockerfile", "Unexpected build options.")
+            require(service.get("cap_drop") == ["ALL"] and service.get("security_opt") == ["no-new-privileges:true"], "Unsafe runner permissions.")
+            ownership = f",mode=0700,uid={os.getuid()},gid={os.getgid()}"
+            require(service.get("tmpfs") == ["/var/www/storage:rw,nosuid,nodev,size=128m" + ownership, "/var/www/bootstrap/cache:rw,nosuid,nodev,size=16m" + ownership, "/tmp:rw,nosuid,nodev,size=128m"], "Unexpected runtime storage.")
+    secrets = object_field(config, "secrets", operation)
+    require(set(secrets) == {"root_password", "test_password", "app_key"}, "Unexpected secrets.")
+    for name in secrets:
+        secret = object_field(secrets, name, operation)
+        path = STATE / "secrets" / name
+        require(set(secret) <= {"file", "name"} and secret.get("file") == str(path) and secret.get("name", PROJECT + "_" + name) == PROJECT + "_" + name, "Unexpected secret source.")
+        require(path.is_file() and stat.S_IMODE(path.stat().st_mode) == 0o600, "Secret files must exist with mode 0600.")
+
+
+def stage_copy(source, target):
+    mode = source.lstat().st_mode
+    require(not stat.S_ISLNK(mode), "Source staging refuses symlinks.")
+    if stat.S_ISDIR(mode):
+        target.mkdir(mode=0o700)
+        for child in source.iterdir():
+            if child.name.startswith(".") or child.name in ("node_modules", "auth.json"):
+                continue
+            stage_copy(child, target / child.name)
+    else:
+        require(stat.S_ISREG(mode), "Source staging refuses special files.")
+        shutil.copyfile(source, target)
+        target.chmod(0o700 if mode & 0o111 else 0o600)
+
+
+def prepare(containers):
+    require(not containers, "Remove the existing project before restaging or rotating credentials.")
+    require(not STATE.exists() and not STATE.is_symlink(), "State already exists; use destroy before prepare.")
+    require((ROOT / "vendor/autoload.php").is_file(), "Existing vendor dependencies are required; no dependencies will be installed.")
+    STATE.mkdir(mode=0o700)
+    (STATE / "owner").write_text(MARKER + str(ROOT) + "\n")
+    secret_dir = STATE / "secrets"
+    secret_dir.mkdir(mode=0o700)
+    for name, value in {
+        "root_password": secrets.token_hex(32), "test_password": secrets.token_hex(32),
+        "app_key": "base64:" + base64.b64encode(secrets.token_bytes(32)).decode(),
+    }.items():
+        path = secret_dir / name
+        path.write_text(value + "\n")
+        path.chmod(0o600)
+    source = STATE / "source"
+    source.mkdir(mode=0o700)
+    for name in ("app", "config", "resources", "routes", "tests", "vendor"):
+        stage_copy(ROOT / name, source / name)
+    (source / "database").mkdir(mode=0o700)
+    for name in ("migrations", "factories", "seeders"):
+        stage_copy(ROOT / "database" / name, source / "database" / name)
+    # Only these bootstrap/public files enter the snapshot; never host caches/storage.
+    for name in ("bootstrap", "public", "docker", "storage"):
+        (source / name).mkdir(mode=0o700)
+    for name in ("artisan", "composer.json", "composer.lock", "phpunit.concurrency.xml", "bootstrap/app.php", "bootstrap/providers.php", "public/index.php"):
+        stage_copy(ROOT / name, source / name)
+    (source / "bootstrap/cache").mkdir(mode=0o700)
+    (source / "docker/concurrency").mkdir(mode=0o700)
+    stage_copy(ROOT / "docker/concurrency/entrypoint.php", source / "docker/concurrency/entrypoint.php")
+    build = STATE / "build"
+    build.mkdir(mode=0o700)
+    stage_copy(ROOT / "docker/php/Dockerfile", build / "Dockerfile")
+    (STATE / "prepared").touch(exist_ok=False, mode=0o600)
+    print("Prepared private credentials and source snapshot. Source edits require destroy and prepare.")
+
+
+def acquire_lock(directory_fd, lock_fd):
+    info = os.fstat(lock_fd)
+    require(
+        stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600
+        and info.st_uid == os.getuid() and info.st_nlink == 1,
+        "Unsafe lifecycle lock file.",
+    )
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise Refusal("Another concurrency command/workload is active.") from None
+    entry = os.stat(LOCK_NAME, dir_fd=directory_fd, follow_symlinks=False)
+    require((info.st_dev, info.st_ino) == (entry.st_dev, entry.st_ino), "Lifecycle lock was replaced.")
+
+
+def set_in_flight(lock_fd, pending):
+    # Keep the marker on the locked inode so no separate file can go missing.
+    if pending:
+        require(os.pwrite(lock_fd, b"1", 0) == 1, "Could not record the Docker operation.")
+    else:
+        os.ftruncate(lock_fd, 0)
+    os.fsync(lock_fd)
+
+
+def cleanup(command, lock_fd, containers, network):
+    # Work without a usable Compose model, source snapshot or secrets.
+    # Never force-remove containers or delete volumes.
+    remove = command in ("down", "destroy")
+    database_ids = [container_id for container_id, container in containers.items() if container.service == "concurrency-db"]
+    runner_ids = [container_id for container_id, container in containers.items() if container.service == "runner"]
+    if database_ids or (remove and (runner_ids or network)):
+        set_in_flight(lock_fd, True)
+        if remove and runner_ids:
+            run("runner removal", DOCKER + ["container", "rm"] + runner_ids, lock_fd)
+        if database_ids:
+            run("database stop", DOCKER + ["container", "stop"] + database_ids, lock_fd)
+            if remove:
+                run("database removal", DOCKER + ["container", "rm"] + database_ids, lock_fd)
+        if remove and network:
+            run("network removal", DOCKER + ["network", "rm", network], lock_fd)
+        set_in_flight(lock_fd, False)
+    if command == "destroy" and (STATE.exists() or STATE.is_symlink()):
+        validate_owner()
+        validate_tree()
+        require(shutil.rmtree.avoids_symlink_attacks, "Safe recursive cleanup is unavailable.")
+        shutil.rmtree(STATE)
+    print(f"Concurrency {command} complete.")
+    return 0
+
+
+def lifecycle(command, lock_fd):
+    pending = os.fstat(lock_fd).st_size != 0
+    if command == "reconcile":
+        require(pending, "No interrupted operation is recorded.")
+    else:
+        require(not pending, "A Docker operation may be incomplete. Follow the runbook before reconciling it.")
+
+    containers = project_containers(lock_fd)
+    idle(containers)
+    network = project_network(lock_fd, containers)
+    if command == "reconcile":
+        set_in_flight(lock_fd, False)
+        print("Cleared the interrupted operation marker after project checks.")
+        return 0
+    if command == "prepare":
+        prepare(containers)
+        return 0
+    if command in ("stop", "down", "destroy"):
+        return cleanup(command, lock_fd, containers, network)
+
+    validate_preparation()
+    validate_compose(lock_fd)
+    if command == "up":
+        set_in_flight(lock_fd, True)
+        run("runner build", COMPOSE + ["build", "runner"], lock_fd)
+        run("database startup", COMPOSE + ["up", "--detach", "--wait", "--wait-timeout", "120", "concurrency-db"], lock_fd)
+        set_in_flight(lock_fd, False)
+        print("Started the isolated concurrency database.")
+        return 0
+
+    databases = [container for container in containers.values() if container.service == "concurrency-db"]
+    require(any(database.status == "running" for database in databases), "Start the isolated database first.")
+    require(
+        network is not None and all(database.network_id == network for database in databases),
+        "The isolated database must be attached only to the verified concurrency network.",
+    )
+    set_in_flight(lock_fd, True)
+    args = COMPOSE + ["run", "--rm", "--no-deps", "-T", "runner", command]
+    if command == "test":
+        status = run_tests(args, lock_fd)
+        idle(project_containers(lock_fd))
+        set_in_flight(lock_fd, False)
+        if status != 0:
+            print("InnoDB concurrency suite failed. Diagnostics suppressed.", file=sys.stderr)
+        else:
+            print("InnoDB concurrency suite passed.")
+        return status
+
+    run(command, args, lock_fd)
+    idle(project_containers(lock_fd))
+    summaries = {
+        "verify": "Verified the isolated MariaDB server, grants and InnoDB. Checked the application schema if initialized.",
+        "migrate": "Isolated migrations and schema checks passed.",
+    }
+    set_in_flight(lock_fd, False)
+    print(summaries[command])
+    return 0
+
+
+def main():
+    os.umask(0o077)
+    args = sys.argv[1:]
+    ordinary = ("prepare", "verify", "migrate", "test", "stop", "down", "destroy")
+    require(
+        (len(args) == 1 and args[0] in ordinary)
+        or args in (["up", "--build"], ["reconcile", "--confirmed-quiescent"]),
+        "Usage: scripts/concurrency {prepare|up --build|verify|migrate|test|stop|down|destroy|reconcile --confirmed-quiescent}",
+    )
+    require(os.getuid() != 0, "Run the wrapper as your normal non-root WSL user.")
+    reject_environment()
+    # Keep the same inode outside the checkout and disposable state.
+    directory_fd = os.open("/tmp", os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        directory = os.fstat(directory_fd)
+        require(directory.st_uid == 0 and directory.st_mode & stat.S_ISVTX, "Lifecycle lock requires a root-owned, sticky /tmp.")
+        lock_fd = os.open(LOCK_NAME, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=directory_fd)
+        try:
+            acquire_lock(directory_fd, lock_fd)
+            return lifecycle(args[0], lock_fd)
+        finally:
+            os.close(lock_fd)
+    finally:
+        os.close(directory_fd)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Refusal as error:
+        print(error, file=sys.stderr)
+        sys.exit(1)
+    except (OSError, ValueError):
+        print("Concurrency command failed; diagnostics suppressed.", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        print("Concurrency command interrupted. Follow the runbook if an operation is pending.", file=sys.stderr)
+        sys.exit(130)

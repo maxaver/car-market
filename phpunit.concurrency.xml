@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/Support/ConcurrencyEnvironment.php"
+         cacheDirectory="/tmp/phpunit-concurrency"
+         colors="true"
+         failOnEmptyTestSuite="true"
+         failOnSkipped="true"
+         failOnIncomplete="true"
+         failOnRisky="true"
+>
+    <testsuites>
+        <testsuite name="Concurrency">
+            <directory>tests/Concurrency</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <!-- Values are checked, rather than overwritten, by the guarded bootstrap.
+         Credentials come exclusively from container-mounted secret files. -->
+</phpunit>
