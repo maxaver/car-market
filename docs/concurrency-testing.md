@@ -258,16 +258,16 @@ for target compatibility, not offered as a public database service.
 
 ## Validation history
 
-| Stage | Completed validation |
-| --- | --- |
-| 5.1 | Nine Docker-free wrapper regressions passed. The isolated MariaDB startup, privileges, InnoDB, migrations, and schema checks passed. This stage addressed Docker Compose v5.6.1 compatibility. |
-| 5.2, before corrections | Fifteen Docker-free wrapper regressions passed. Three consecutive live InnoDB row-lock smoke runs passed, followed by final MariaDB verification. |
-| 5.2.1 | Sixteen Docker-free Python regressions passed. The new regression used a standalone skipped PHPUnit fixture and a mocked Docker response to check wrapper failure. |
-| 5.2.2 | Seventeen Docker-free Python regressions passed. Mocked Docker metadata covered a database attached to an extra network, a mismatched network ID, and a valid sole attachment. |
-| 5.2.3 | Nine focused Docker-free PHP cases passed with 79 assertions. They used standalone PHP children and mocked PDO. |
-| 5.2.4 | Documentation and validation preparation only. At this stage the prepared snapshot still predates the latest code changes. |
-| 5.2.5 | Eighteen Docker-free Python regressions and nine focused PHP tests passed. After refreshing the snapshot, migrations, three consecutive row-lock smoke runs, and final MariaDB verification passed. |
-| 5.2.6 | After refreshing the isolated snapshot, pre-migration verification, migrations, and post-migration verification passed. Three consecutive live runs of the fixed concurrency suite passed, followed by final MariaDB verification. Eighteen Docker-free Python regressions and fourteen focused PHP tests with 123 assertions passed. PHPStan reported no errors, and Pint, PHP syntax, and whitespace checks passed. |
+| Stage                   | Completed validation                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5.1                     | Nine Docker-free wrapper regressions passed. The isolated MariaDB startup, privileges, InnoDB, migrations, and schema checks passed. This stage addressed Docker Compose v5.6.1 compatibility.                                                                                                                                                                                                                        |
+| 5.2, before corrections | Fifteen Docker-free wrapper regressions passed. Three consecutive live InnoDB row-lock smoke runs passed, followed by final MariaDB verification.                                                                                                                                                                                                                                                                     |
+| 5.2.1                   | Sixteen Docker-free Python regressions passed. The new regression used a standalone skipped PHPUnit fixture and a mocked Docker response to check wrapper failure.                                                                                                                                                                                                                                                    |
+| 5.2.2                   | Seventeen Docker-free Python regressions passed. Mocked Docker metadata covered a database attached to an extra network, a mismatched network ID, and a valid sole attachment.                                                                                                                                                                                                                                        |
+| 5.2.3                   | Nine focused Docker-free PHP cases passed with 79 assertions. They used standalone PHP children and mocked PDO.                                                                                                                                                                                                                                                                                                       |
+| 5.2.4                   | Documentation and validation preparation only. At this stage the prepared snapshot still predates the latest code changes.                                                                                                                                                                                                                                                                                            |
+| 5.2.5                   | Eighteen Docker-free Python regressions and nine focused PHP tests passed. After refreshing the snapshot, migrations, three consecutive row-lock smoke runs, and final MariaDB verification passed.                                                                                                                                                                                                                   |
+| 5.2.6                   | After refreshing the isolated snapshot, pre-migration verification, migrations, and post-migration verification passed. Three consecutive live runs of the fixed concurrency suite passed, followed by final MariaDB verification. Eighteen Docker-free Python regressions and fourteen focused PHP tests with 123 assertions passed. PHPStan reported no errors, and Pint, PHP syntax, and whitespace checks passed. |
 
 The unchanged prepared snapshot contained both `InnoDbRowLockTest.php` and
 `InnoDbWorkerRollbackTest.php`, along with the fixed suite configuration that
@@ -291,13 +291,13 @@ transaction.
    Check that the standalone skip-policy regression and worker cases actually
    run on the validation host instead of being skipped.
 
-   ```bash
-   python3 -B -m unittest discover -s scripts/tests -p 'test_concurrency_*.py'
-   timeout 35s php -d auto_prepend_file= -d auto_append_file= vendor/bin/phpunit \
-     --no-configuration --bootstrap vendor/autoload.php \
-     --do-not-record-test-run-history \
-     tests/Unit/ConcurrencyWorkerTest.php tests/Unit/ConcurrencyFixtureTest.php
-   ```
+    ```bash
+    python3 -B -m unittest discover -s scripts/tests -p 'test_concurrency_*.py'
+    timeout 35s php -d auto_prepend_file= -d auto_append_file= vendor/bin/phpunit \
+      --no-configuration --bootstrap vendor/autoload.php \
+      --do-not-record-test-run-history \
+      tests/Unit/ConcurrencyWorkerTest.php tests/Unit/ConcurrencyFixtureTest.php
+    ```
 
 2. Confirm the approved scope includes discarding this checkout's disposable
    database and `.concurrency/` state, and confirm the project is quiescent on
@@ -305,12 +305,12 @@ transaction.
    unexpected status. If a pending marker or ownership check blocks a command,
    follow [Interrupted operations](#interrupted-operations) before retrying.
 
-   ```bash
-   ./scripts/concurrency destroy
-   ./scripts/concurrency prepare
-   ./scripts/concurrency up --build
-   ./scripts/concurrency verify
-   ```
+    ```bash
+    ./scripts/concurrency destroy
+    ./scripts/concurrency prepare
+    ./scripts/concurrency up --build
+    ./scripts/concurrency verify
+    ```
 
 3. On the freshly prepared, unmigrated database, optionally run
    `./scripts/concurrency test` as a controlled negative check. Expect exit
@@ -326,14 +326,14 @@ transaction.
    expiration after the kill. Both must delete their exact fixtures. The final
    `verify` checks server identity, privileges, engine, and schema.
 
-   ```bash
-   ./scripts/concurrency migrate
-   ./scripts/concurrency verify
-   ./scripts/concurrency test
-   ./scripts/concurrency test
-   ./scripts/concurrency test
-   ./scripts/concurrency verify
-   ```
+    ```bash
+    ./scripts/concurrency migrate
+    ./scripts/concurrency verify
+    ./scripts/concurrency test
+    ./scripts/concurrency test
+    ./scripts/concurrency test
+    ./scripts/concurrency verify
+    ```
 
 5. After recording the results and confirming that no runner is active, run
    `./scripts/concurrency destroy` if teardown is approved. It removes the

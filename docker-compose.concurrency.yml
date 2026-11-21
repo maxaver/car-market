@@ -1,77 +1,77 @@
 name: car-market-concurrency
 
 services:
-  concurrency-db:
-    image: mariadb:10.8.3
-    hostname: cm-concurrency-db
-    restart: "no"
-    environment:
-      MARIADB_DATABASE: car_market_concurrency
-      MARIADB_USER: cm_concurrency
-      MARIADB_PASSWORD_FILE: /run/secrets/test_password
-      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/root_password
-      MARIADB_ROOT_HOST: localhost
-    command:
-      - --default-storage-engine=InnoDB
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
-    secrets:
-      - root_password
-      - test_password
-    tmpfs:
-      - /var/lib/mysql:rw,nosuid,nodev,size=1g
-    networks:
-      - concurrency
-    healthcheck:
-      test: [CMD, mysqladmin, ping, --host=127.0.0.1, --silent]
-      interval: 2s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
+    concurrency-db:
+        image: mariadb:10.8.3
+        hostname: cm-concurrency-db
+        restart: 'no'
+        environment:
+            MARIADB_DATABASE: car_market_concurrency
+            MARIADB_USER: cm_concurrency
+            MARIADB_PASSWORD_FILE: /run/secrets/test_password
+            MARIADB_ROOT_PASSWORD_FILE: /run/secrets/root_password
+            MARIADB_ROOT_HOST: localhost
+        command:
+            - --default-storage-engine=InnoDB
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_unicode_ci
+        secrets:
+            - root_password
+            - test_password
+        tmpfs:
+            - /var/lib/mysql:rw,nosuid,nodev,size=1g
+        networks:
+            - concurrency
+        healthcheck:
+            test: [CMD, mysqladmin, ping, --host=127.0.0.1, --silent]
+            interval: 2s
+            timeout: 5s
+            retries: 30
+            start_period: 20s
 
-  runner:
-    build:
-      context: ./.concurrency/build
-      dockerfile: Dockerfile
-    image: car-market-concurrency-php:local
-    working_dir: /var/www
-    entrypoint: [php, /var/www/docker/concurrency/entrypoint.php]
-    command: [verify]
-    read_only: true
-    user: "${CONCURRENCY_UID:?Use scripts/concurrency}:${CONCURRENCY_GID:?Use scripts/concurrency}"
-    init: true
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
-    environment:
-      CONCURRENCY_RUNNER: "1"
-    volumes:
-      - type: bind
-        source: ./.concurrency/source
-        target: /var/www
+    runner:
+        build:
+            context: ./.concurrency/build
+            dockerfile: Dockerfile
+        image: car-market-concurrency-php:local
+        working_dir: /var/www
+        entrypoint: [php, /var/www/docker/concurrency/entrypoint.php]
+        command: [verify]
         read_only: true
-        bind:
-          create_host_path: false
-    tmpfs:
-      - /var/www/storage:rw,nosuid,nodev,size=128m,mode=0700,uid=${CONCURRENCY_UID},gid=${CONCURRENCY_GID}
-      - /var/www/bootstrap/cache:rw,nosuid,nodev,size=16m,mode=0700,uid=${CONCURRENCY_UID},gid=${CONCURRENCY_GID}
-      - /tmp:rw,nosuid,nodev,size=128m
-    secrets:
-      - test_password
-      - app_key
-    networks:
-      - concurrency
-    depends_on:
-      concurrency-db:
-        condition: service_healthy
+        user: '${CONCURRENCY_UID:?Use scripts/concurrency}:${CONCURRENCY_GID:?Use scripts/concurrency}'
+        init: true
+        cap_drop: [ALL]
+        security_opt: [no-new-privileges:true]
+        environment:
+            CONCURRENCY_RUNNER: '1'
+        volumes:
+            - type: bind
+              source: ./.concurrency/source
+              target: /var/www
+              read_only: true
+              bind:
+                  create_host_path: false
+        tmpfs:
+            - /var/www/storage:rw,nosuid,nodev,size=128m,mode=0700,uid=${CONCURRENCY_UID},gid=${CONCURRENCY_GID}
+            - /var/www/bootstrap/cache:rw,nosuid,nodev,size=16m,mode=0700,uid=${CONCURRENCY_UID},gid=${CONCURRENCY_GID}
+            - /tmp:rw,nosuid,nodev,size=128m
+        secrets:
+            - test_password
+            - app_key
+        networks:
+            - concurrency
+        depends_on:
+            concurrency-db:
+                condition: service_healthy
 
 networks:
-  concurrency:
-    internal: true
+    concurrency:
+        internal: true
 
 secrets:
-  root_password:
-    file: ./.concurrency/secrets/root_password
-  test_password:
-    file: ./.concurrency/secrets/test_password
-  app_key:
-    file: ./.concurrency/secrets/app_key
+    root_password:
+        file: ./.concurrency/secrets/root_password
+    test_password:
+        file: ./.concurrency/secrets/test_password
+    app_key:
+        file: ./.concurrency/secrets/app_key

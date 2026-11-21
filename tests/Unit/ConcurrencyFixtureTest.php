@@ -159,9 +159,19 @@ final class ConcurrencyFixtureTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Cannot record the concurrency fixture identity.');
+
+        $expectedWarning = "fopen($this->markerPath): Failed to open stream: File exists";
+        $previousHandler = set_error_handler(static function (int $severity, string $message, string $file, int $line) use ($expectedWarning, &$previousHandler): bool {
+            if ($severity === E_WARNING && $message === $expectedWarning) {
+                return true;
+            }
+
+            return $previousHandler !== null && $previousHandler($severity, $message, $file, $line) !== false;
+        });
         try {
             $this->recordFixture($pdo);
         } finally {
+            restore_error_handler();
             self::assertSame("$first->key $first->owner\n", file_get_contents($this->markerPath));
         }
     }
