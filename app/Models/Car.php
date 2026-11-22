@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @method static Builder<Car> withoutSold()
  * @method static Builder<Car> mostRecent()
- * @method static Builder<Car> filterCars(String[] $filters)
  */
 class Car extends Model
 {
@@ -28,12 +27,6 @@ class Car extends Model
         'type',
         'price',
         'by_user_id',
-    ];
-
-    /** @var string[] */
-    protected $sortable = [
-        'price',
-        'created_at',
     ];
 
     /**
@@ -77,31 +70,26 @@ class Car extends Model
      *
      * @param  Builder<Car>  $query
      * @param array{
-     * priceFrom?: string,
-     * priceTo?: string,
-     * deleted?: bool,
-     * by?: string,
-     * order?: 'asc'|'desc'
+     * priceFrom?: int|null,
+     * priceTo?: int|null,
+     * deleted?: bool
      * } $filters
      * @return Builder<Car>
      */
     #[Scope]
     protected function filterCars(Builder $query, array $filters): Builder
     {
+        if (isset($filters['priceFrom'])) {
+            $query->where('price', '>=', $filters['priceFrom']);
+        }
+
+        if (isset($filters['priceTo'])) {
+            $query->where('price', '<=', $filters['priceTo']);
+        }
+
         return $query->when(
-            $filters['priceFrom'] ?? false,
-            fn ($query, $value) => $query->where('price', '>=', $value)
-        )->when(
-            $filters['priceTo'] ?? false,
-            fn ($query, $value) => $query->where('price', '<=', $value)
-        )->when(
             $filters['deleted'] ?? false,
-            fn ($query, $value) => $query->withTrashed()
-        )->when(
-            $filters['by'] ?? null,
-            fn ($query, $value) => ! in_array($value, $this->sortable)
-                ? $query :
-                $query->orderBy($value, $filters['order'] ?? 'desc')
+            fn ($query) => $query->withTrashed()
         );
     }
 

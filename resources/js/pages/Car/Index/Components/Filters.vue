@@ -3,13 +3,13 @@
         <div class="mt-4 mb-8 flex flex-wrap gap-2">
             <div class="flex flex-nowrap items-center">
                 <input
-                    v-model.number="filterForm.priceFrom"
+                    v-model="filterForm.priceFrom"
                     type="text"
                     placeholder="Price from"
                     class="input-filter-l w-28"
                 />
                 <input
-                    v-model.number="filterForm.priceTo"
+                    v-model="filterForm.priceTo"
                     type="text"
                     placeholder="Price to"
                     class="input-filter-r w-28"
@@ -35,7 +35,6 @@ const filterForm = useForm({
 
 const filter = () => {
     filterForm.get(route('car.index'), {
-        preserveState: true,
         preserveScroll: true,
     });
 };

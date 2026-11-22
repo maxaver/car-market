@@ -78,9 +78,18 @@ class SellerCarController extends Controller
 
     public function index(Request $request): Response
     {
+        $by = $request->query('by');
+        $order = $request->query('order');
+
+        if (! in_array($by, ['created_at', 'price'], true)) {
+            $by = 'created_at';
+            $order = null;
+        }
+
         $filters = [
             'deleted' => $request->boolean('deleted'),
-            ...$request->only(['by', 'order']),
+            'by' => $by,
+            'order' => is_string($order) && strtolower($order) === 'asc' ? 'asc' : 'desc',
         ];
 
         /** @var User $user */
@@ -90,6 +99,8 @@ class SellerCarController extends Controller
             'filters' => $filters,
             'cars' => $user->cars()
                 ->filterCars($filters)
+                ->orderBy($filters['by'], $filters['order'])
+                ->orderByDesc('cars.id')
                 ->withCount('images')
                 ->withCount('offers')
                 ->paginate(5)

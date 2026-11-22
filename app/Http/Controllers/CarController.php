@@ -14,10 +14,10 @@ class CarController extends Controller
      */
     public function index(Request $request): Response
     {
-        $filters = $request->only([
-            'priceFrom',
-            'priceTo',
-        ]);
+        $filters = [
+            'priceFrom' => $this->normalizePriceBound($request->query('priceFrom')),
+            'priceTo' => $this->normalizePriceBound($request->query('priceTo')),
+        ];
 
         return inertia(
             'Car/Index',
@@ -26,10 +26,22 @@ class CarController extends Controller
                 'cars' => Car::mostRecent()
                     ->filterCars($filters)
                     ->withoutSold()
+                    ->orderByDesc('cars.id')
                     ->paginate(10)
                     ->withQueryString(),
             ]
         );
+    }
+
+    private function normalizePriceBound(mixed $value): ?int
+    {
+        if (! is_string($value) || ! ctype_digit($value)) {
+            return null;
+        }
+
+        $price = (int) $value;
+
+        return $price <= 4294967295 ? $price : null;
     }
 
     /**

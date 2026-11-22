@@ -379,6 +379,38 @@ test('guests can filter cars by a price range', function () {
         );
 });
 
+test('public listings normalize optional price bounds', function (array $query, ?int $min, ?int $max, array $expectedPrices) {
+    $seller = User::factory()->create();
+    $cars = collect([0, 100, 200, 4294967295])->mapWithKeys(fn (int $price) => [
+        $price => Car::factory()->for($seller, 'owner')->create(['price' => $price, 'created_at' => '2026-01-01 00:00:00']),
+    ]);
+    $expectedIds = array_map(fn (int $price) => $cars[$price]->id, $expectedPrices);
+
+    $this->get(route('car.index', $query))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.priceFrom', $min)
+            ->where('filters.priceTo', $max)
+            ->where('cars.data', fn ($cars) => collect($cars)->pluck('id')->all() === $expectedIds)
+        );
+})->with([
+    'omitted' => [[], null, null, [4294967295, 200, 100, 0]],
+    'blank' => [['priceFrom' => '', 'priceTo' => ' '], null, null, [4294967295, 200, 100, 0]],
+    'zero maximum' => [['priceTo' => '0'], null, 0, [0]],
+    'zero minimum' => [['priceFrom' => '0'], 0, null, [4294967295, 200, 100, 0]],
+    'zero range' => [['priceFrom' => '0', 'priceTo' => '0'], 0, 0, [0]],
+    'leading zeros' => [['priceTo' => '000'], null, 0, [0]],
+    'malformed maximum' => [['priceFrom' => '200', 'priceTo' => '100junk'], 200, null, [4294967295, 200]],
+    'nonnumeric minimum' => [['priceFrom' => 'junk', 'priceTo' => '100'], null, 100, [100, 0]],
+    'negative maximum' => [['priceTo' => '-1'], null, null, [4294967295, 200, 100, 0]],
+    'fractional minimum' => [['priceFrom' => '100.5'], null, null, [4294967295, 200, 100, 0]],
+    'array maximum' => [['priceTo' => ['100']], null, null, [4294967295, 200, 100, 0]],
+    'above unsigned maximum' => [['priceFrom' => '4294967296'], null, null, [4294967295, 200, 100, 0]],
+    'above PHP integer range' => [['priceFrom' => '999999999999999999999999'], null, null, [4294967295, 200, 100, 0]],
+    'unsigned maximum' => [['priceFrom' => '4294967295', 'priceTo' => '4294967295'], 4294967295, 4294967295, [4294967295]],
+    'reversed valid range' => [['priceFrom' => '200', 'priceTo' => '100'], 200, 100, []],
+]);
+
 test('guests cannot see deleted cars in public listings', function () {
     $seller = User::factory()->create();
 
@@ -453,29 +485,36 @@ test('car listings are paginated with 10 cars per page', function () {
         );
 });
 
-test('car listing filters are preserved across pagination pages', function () {
+test('public listings break timestamp ties across pages and retain price filters in links', function () {
     $seller = User::factory()->create();
+    $filters = ['priceFrom' => 20000];
 
-    Car::factory()
+    $matchingCars = Car::factory()
         ->count(15)
         ->for($seller, 'owner')
-        ->create(['price' => 30000]);
+        ->create(['price' => 30000, 'created_at' => '2026-01-01 00:00:00']);
+    $expectedIds = array_reverse($matchingCars->modelKeys());
 
     Car::factory()
         ->count(5)
         ->for($seller, 'owner')
         ->create(['price' => 10000]);
 
-    $this->get(route('car.index', [
-        'priceFrom' => 20000,
-        'page' => 2,
-    ]))
+    $this->get(route('car.index', $filters))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('filters.priceFrom', '20000')
-            ->has('cars.data', 5)
+            ->where('cars.data', fn ($cars) => collect($cars)->pluck('id')->all() === array_slice($expectedIds, 0, 10))
+            ->where('cars.next_page_url', route('car.index', $filters + ['page' => 2]))
+        );
+
+    $this->get(route('car.index', $filters + ['page' => 2]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.priceFrom', 20000)
+            ->where('cars.data', fn ($cars) => collect($cars)->pluck('id')->all() === array_slice($expectedIds, 10))
             ->where('cars.total', 15)
             ->where('cars.current_page', 2)
+            ->where('cars.prev_page_url', route('car.index', $filters + ['page' => 1]))
         );
 });
 

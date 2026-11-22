@@ -654,6 +654,63 @@ test('sellers can see only their own cars', function () {
         );
 });
 
+test('seller listings normalize sorting and preserve valid sort choices', function (array $query, string $column, string $direction, array $expectedOrder) {
+    $seller = User::factory()->create();
+    $cars = collect([
+        'middle' => ['created_at' => '2026-01-02 00:00:00', 'price' => 300],
+        'newest' => ['created_at' => '2026-01-03 00:00:00', 'price' => 100],
+        'oldest' => ['created_at' => '2026-01-01 00:00:00', 'price' => 200],
+    ])->map(fn (array $attributes) => Car::factory()->for($seller, 'owner')->create($attributes));
+    $expectedIds = array_map(fn (string $name) => $cars[$name]->id, $expectedOrder);
+
+    $this->actingAs($seller)
+        ->get(route('seller.car.index', $query))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters', ['deleted' => false, 'by' => $column, 'order' => $direction])
+            ->where('cars.data', fn ($cars) => collect($cars)->pluck('id')->all() === $expectedIds)
+        );
+})->with([
+    'default' => [[], 'created_at', 'desc', ['newest', 'middle', 'oldest']],
+    'direction without column' => [['order' => 'asc'], 'created_at', 'desc', ['newest', 'middle', 'oldest']],
+    'unsupported column' => [['by' => 'brand', 'order' => 'asc'], 'created_at', 'desc', ['newest', 'middle', 'oldest']],
+    'array column' => [['by' => ['price'], 'order' => 'asc'], 'created_at', 'desc', ['newest', 'middle', 'oldest']],
+    'invalid direction' => [['by' => 'price', 'order' => 'sideways'], 'price', 'desc', ['middle', 'oldest', 'newest']],
+    'array direction' => [['by' => 'price', 'order' => ['asc']], 'price', 'desc', ['middle', 'oldest', 'newest']],
+    'omitted direction' => [['by' => 'price'], 'price', 'desc', ['middle', 'oldest', 'newest']],
+    'ascending price' => [['by' => 'price', 'order' => 'aSc'], 'price', 'asc', ['newest', 'oldest', 'middle']],
+    'descending price' => [['by' => 'price', 'order' => 'DESC'], 'price', 'desc', ['middle', 'oldest', 'newest']],
+    'oldest first' => [['by' => 'created_at', 'order' => 'asc'], 'created_at', 'asc', ['oldest', 'middle', 'newest']],
+]);
+
+test('seller listings break sort ties across pages and retain filters in links', function (string $column) {
+    $seller = User::factory()->create();
+    $filters = ['deleted' => '1', 'by' => $column, 'order' => 'asc'];
+
+    $cars = Car::factory()
+        ->count(7)
+        ->for($seller, 'owner')
+        ->create(['price' => 100, 'created_at' => '2026-01-01 00:00:00']);
+    $cars->last()->delete();
+    $expectedIds = array_reverse($cars->modelKeys());
+
+    $this->actingAs($seller)
+        ->get(route('seller.car.index', $filters))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters', ['deleted' => true, 'by' => $column, 'order' => 'asc'])
+            ->where('cars.data', fn ($cars) => collect($cars)->pluck('id')->all() === array_slice($expectedIds, 0, 5))
+            ->where('cars.next_page_url', route('seller.car.index', $filters + ['page' => 2]))
+        );
+
+    $this->get(route('seller.car.index', $filters + ['page' => 2]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('cars.data', fn ($cars) => collect($cars)->pluck('id')->all() === array_slice($expectedIds, 5))
+            ->where('cars.prev_page_url', route('seller.car.index', $filters + ['page' => 1]))
+        );
+})->with(['created_at', 'price']);
+
 test('sellers can view their deleted cars when requested', function () {
     $seller = User::factory()->create();
 
