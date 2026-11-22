@@ -353,7 +353,7 @@ test('a user can submit an offer with whitespace around the amount.', function (
     ]);
 });
 
-test('a successful offer sends exactly one notification to the seller', function () {
+test('a successful offer notifies the seller once per channel', function () {
     Notification::fake();
 
     $seller = User::factory()->create();
@@ -367,11 +367,13 @@ test('a successful offer sends exactly one notification to the seller', function
         ])
         ->assertRedirect();
 
-    Notification::assertSentToTimes(
-        $seller,
-        OfferMade::class,
-        1
-    );
+    Notification::assertSentToTimes($seller, OfferMade::class, 2);
+
+    foreach (['database', 'mail'] as $channel) {
+        Notification::assertSentTo($seller, OfferMade::class,
+            fn (OfferMade $notification, array $channels) => $channels === [$channel]
+        );
+    }
 });
 
 test('the seller notification references a persisted offer', function () {

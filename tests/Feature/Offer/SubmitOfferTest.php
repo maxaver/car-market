@@ -4,15 +4,21 @@ use App\Models\Car;
 use App\Models\Offer;
 use App\Models\User;
 use App\Notifications\OfferMade;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 
 beforeEach(function () {
-    Notification::fake();
+    config(['mail.default' => 'array']);
+    $this->mailTransport = Mail::mailer()->getSymfonyTransport();
     $this->seller = User::factory()->create();
     $this->bidder = User::factory()->create();
     $this->car = Car::factory()->for($this->seller, 'owner')->create();
@@ -24,40 +30,103 @@ test('different bidders can submit offers on the same car', function () {
     $this->actingAs(User::factory()->create())
         ->post(route('car.offer.store', $this->car), ['amount' => 26000])->assertRedirect();
 
-    expect($this->car->offers()->count())->toBe(2);
-    Notification::assertSentToTimes($this->seller, OfferMade::class, 2);
+    $this->assertDatabaseCount('offers', 2);
+    $this->assertDatabaseCount('notifications', 2);
+    expect($this->seller->notifications()->count())->toBe(2)
+        ->and($this->mailTransport->messages())->toHaveCount(2);
 });
 
 test('duplicate submissions preserve the original offer and do not notify again', function () {
     $this->post(route('car.offer.store', $this->car), ['amount' => 25000])->assertRedirect();
     $this->post(route('car.offer.store', $this->car), ['amount' => 26000])->assertForbidden();
 
-    expect($this->car->offers()->sole()->amount)->toBe(25000);
-    Notification::assertSentToTimes($this->seller, OfferMade::class, 1);
+    $offer = $this->car->offers()->sole();
+    $this->assertDatabaseCount('notifications', 1);
+    expect($offer->amount)->toBe(25000)
+        ->and($this->seller->unreadNotifications()->sole()->data['offer_id'])->toBe($offer->id)
+        ->and($this->mailTransport->messages())->toHaveCount(1);
 });
 
-test('seller notification waits for the enclosing transaction to commit', function () {
+test('the database notification is written with the offer and email waits for the enclosing commit', function () {
     DB::transaction(function () {
         $this->post(route('car.offer.store', $this->car), ['amount' => 25000])->assertRedirect();
-        Notification::assertNothingSent();
+        $offer = $this->car->offers()->sole();
+
+        expect($this->seller->unreadNotifications()->sole()->data['offer_id'])->toBe($offer->id)
+            ->and($this->mailTransport->messages())->toBeEmpty();
     });
 
-    Notification::assertSentTo($this->seller, OfferMade::class,
-        fn (OfferMade $notification, array $channels) => $channels === ['database', 'mail']
-    );
+    $this->assertDatabaseCount('offers', 1);
+    $this->assertDatabaseCount('notifications', 1);
+    expect($this->mailTransport->messages())->toHaveCount(1);
 });
 
-test('rolling back an enclosing transaction discards the offer and notification', function () {
+test('rolling back an enclosing transaction removes both rows and skips email', function () {
     expect(function () {
         DB::transaction(function () {
             $this->post(route('car.offer.store', $this->car), ['amount' => 25000])->assertRedirect();
-            Notification::assertNothingSent();
+            $this->assertDatabaseCount('offers', 1);
+            $this->assertDatabaseCount('notifications', 1);
+            expect($this->mailTransport->messages())->toBeEmpty();
+
             throw new RuntimeException('Rollback submission');
         });
     })->toThrow(RuntimeException::class, 'Rollback submission');
 
-    expect($this->car->offers()->count())->toBe(0);
-    Notification::assertNothingSent();
+    $this->assertDatabaseCount('offers', 0);
+    $this->assertDatabaseCount('notifications', 0);
+    expect($this->mailTransport->messages())->toBeEmpty();
+});
+
+test('a mail transport failure leaves the offer response successful even if logging fails', function (bool $loggingFails) {
+    $transport = Mockery::mock(TransportInterface::class);
+    $transport->shouldReceive('send')->once()->andThrow(new TransportException('Simulated mail failure'));
+    Mail::mailer()->setSymfonyTransport($transport);
+
+    $warning = Log::shouldReceive('warning')->once()
+        ->withArgs(fn ($message, $context) => $message === 'Offer notification email failed.'
+            && $context === ['offer_id' => $this->car->offers()->sole()->id]);
+
+    if ($loggingFails) {
+        $warning->andThrow(new RuntimeException('Simulated logging failure'));
+    }
+
+    $this->post(route('car.offer.store', $this->car), ['amount' => 25000])
+        ->assertRedirect()
+        ->assertSessionHas('success', 'Offer was made!');
+
+    $this->post(route('car.offer.store', $this->car), ['amount' => 26000])->assertForbidden();
+
+    $offer = $this->car->offers()->sole();
+    $notification = $this->seller->unreadNotifications()->sole();
+    $this->assertDatabaseCount('notifications', 1);
+    expect($offer->amount)->toBe(25000)
+        ->and($notification->type)->toBe(OfferMade::class)
+        ->and($notification->data)->toBe([
+            'offer_id' => $offer->id,
+            'car_id' => $this->car->id,
+            'amount' => 25000,
+            'bidder_id' => $this->bidder->id,
+        ]);
+})->with(['warning recorded' => false, 'logger throws' => true]);
+
+test('a database notification insert failure rolls back the offer and skips email', function () {
+    $event = 'eloquent.creating: '.DatabaseNotification::class;
+    Event::listen($event, function (DatabaseNotification $notification): void {
+        $notification->type = null;
+    });
+    $this->withoutExceptionHandling();
+
+    try {
+        expect(fn () => $this->post(route('car.offer.store', $this->car), ['amount' => 25000]))
+            ->toThrow(QueryException::class, 'notifications');
+    } finally {
+        Event::forget($event);
+    }
+
+    $this->assertDatabaseCount('offers', 0);
+    $this->assertDatabaseCount('notifications', 0);
+    expect($this->mailTransport->messages())->toBeEmpty();
 });
 
 test('the database rejects duplicate car and bidder pairs', function () {
@@ -68,7 +137,8 @@ test('the database rejects duplicate car and bidder pairs', function () {
         ->toThrow(UniqueConstraintViolationException::class);
 
     expect($this->car->offers()->count())->toBe(1);
-    Notification::assertNothingSent();
+    $this->assertDatabaseCount('notifications', 0);
+    expect($this->mailTransport->messages())->toBeEmpty();
 });
 
 test('only offer pair unique violations are converted to forbidden responses', function (bool $offerPair) {
@@ -94,7 +164,8 @@ test('only offer pair unique violations are converted to forbidden responses', f
     }
 
     expect($this->car->offers()->count())->toBe(0);
-    Notification::assertNothingSent();
+    $this->assertDatabaseCount('notifications', 0);
+    expect($this->mailTransport->messages())->toBeEmpty();
 })->with(['offer pair' => true, 'unrelated constraint' => false]);
 
 test('the uniqueness migration refuses existing duplicates without modifying offers', function () {

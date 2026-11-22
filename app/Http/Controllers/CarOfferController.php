@@ -9,6 +9,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class CarOfferController extends Controller
 {
@@ -44,7 +46,21 @@ class CarOfferController extends Controller
                 throw $exception;
             }
 
-            DB::afterCommit(fn () => $car->owner->notify(new OfferMade($offer)));
+            $owner = $car->owner;
+            $notification = new OfferMade($offer);
+            $owner->notifyNow($notification, ['database']);
+
+            DB::afterCommit(function () use ($owner, $notification, $offer): void {
+                try {
+                    $owner->notifyNow($notification, ['mail']);
+                } catch (Throwable) {
+                    try {
+                        Log::warning('Offer notification email failed.', ['offer_id' => $offer->id]);
+                    } catch (Throwable) {
+                        // A logging failure must also leave the committed offer response intact.
+                    }
+                }
+            });
         });
 
         return redirect()->back()->with(
