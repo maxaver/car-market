@@ -27,6 +27,22 @@
                 <CarDetail :car="car" class="text-lg" />
                 <CarType :car="car" class="text-white" />
             </Box>
+            <Box v-if="car.deleted_at" id="images" class="mt-4">
+                <template #header>Car Images</template>
+                <div
+                    v-if="car.images.length"
+                    class="mt-4 grid grid-cols-2 gap-2"
+                >
+                    <img
+                        v-for="(image, index) in car.images"
+                        :key="image.id"
+                        :src="image.src"
+                        :alt="`Car photo ${index + 1}`"
+                        class="uniform-image rounded-md"
+                    />
+                </div>
+                <p v-else class="mt-2">No images</p>
+            </Box>
         </div>
     </section>
 </template>

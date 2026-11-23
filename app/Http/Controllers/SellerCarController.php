@@ -104,7 +104,13 @@ class SellerCarController extends Controller
                 ->withCount('images')
                 ->withCount('offers')
                 ->paginate(5)
-                ->withQueryString(),
+                ->withQueryString()
+                ->through(fn (Car $car): array => [
+                    ...$car->toArray(),
+                    'images_url' => $car->trashed()
+                        ? route('seller.car.show', $car, absolute: false).'#images'
+                        : route('seller.car.image.create', $car, absolute: false),
+                ]),
         ]);
     }
 
@@ -131,6 +137,10 @@ class SellerCarController extends Controller
     public function show(Car $car): Response
     {
         abort_unless($car->by_user_id === Auth::id(), 403);
+
+        if ($car->trashed()) {
+            $car->load('images');
+        }
 
         return inertia(
             'Seller/Show',

@@ -71,11 +71,7 @@
                     </div>
                     <div class="mt-2">
                         <Link
-                            :href="
-                                route('seller.car.image.create', {
-                                    car: car.id,
-                                })
-                            "
+                            :href="car.images_url"
                             class="btn-outline block w-full text-center text-xs font-medium"
                             >Images ({{ car.images_count }})
                         </Link>

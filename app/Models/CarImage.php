@@ -23,6 +23,6 @@ class CarImage extends Model
 
     public function getSrcAttribute(): string
     {
-        return asset("storage/{$this->filename}");
+        return route('car.image.show', $this, absolute: false);
     }
 }

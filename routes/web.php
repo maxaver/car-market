@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarController;
+use App\Http\Controllers\CarImageController;
 use App\Http\Controllers\CarOfferController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\NotificationController;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [IndexController::class, 'show'])->name('main');
 
 Route::resource('car', CarController::class)->only(['index', 'show']);
+
+Route::get('car-images/{image}', CarImageController::class)->whereNumber('image')->name('car.image.show');
 
 Route::resource('user-account', UserAccountController::class)->only(['create', 'store']);
 
