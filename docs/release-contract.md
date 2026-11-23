@@ -8,19 +8,19 @@ The authoritative release identity is the exact local Docker image ID, not a mut
 
 Every descriptor is a JSON object with exactly these required fields:
 
-| Field | Contract |
-| --- | --- |
-| `schema` | Integer `1`. |
-| `release_id` | `r-` followed by the image ID's 64 lowercase hex digits. |
-| `image` | Object containing exactly the three required fields below. |
-| `image.local_id` | `sha256:` followed by 64 lowercase hex digits. |
-| `image.platform` | Docker platform as `os/architecture` or `os/architecture/variant`, lowercase alphanumeric components, with underscores allowed in architecture and variant. |
-| `image.registry_digest` | Registry manifest digest in the same SHA-256 notation, or `null` if unavailable. |
-| `source_revision` | Full lowercase 40- or 64-digit Git object ID, or `null` if not established. It is provenance, not image identity. |
-| `public_tree_inventory_sha256` | Lowercase SHA-256 of the canonical public-tree inventory bytes below. |
-| `manifest_sha256` | Lowercase SHA-256 of the exact image-bundled `public/build/manifest.json` bytes. |
-| `build_output_inventory_sha256` | Lowercase SHA-256 of the canonical build-output inventory bytes below. |
-| `prepared_at_utc` | Valid UTC timestamp in `YYYY-MM-DDTHH:MM:SSZ` form. |
+| Field                           | Contract                                                                                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                        | Integer `1`.                                                                                                                                                |
+| `release_id`                    | `r-` followed by the image ID's 64 lowercase hex digits.                                                                                                    |
+| `image`                         | Object containing exactly the three required fields below.                                                                                                  |
+| `image.local_id`                | `sha256:` followed by 64 lowercase hex digits.                                                                                                              |
+| `image.platform`                | Docker platform as `os/architecture` or `os/architecture/variant`, lowercase alphanumeric components, with underscores allowed in architecture and variant. |
+| `image.registry_digest`         | Registry manifest digest in the same SHA-256 notation, or `null` if unavailable.                                                                            |
+| `source_revision`               | Full lowercase 40- or 64-digit Git object ID, or `null` if not established. It is provenance, not image identity.                                           |
+| `public_tree_inventory_sha256`  | Lowercase SHA-256 of the canonical public-tree inventory bytes below.                                                                                       |
+| `manifest_sha256`               | Lowercase SHA-256 of the exact image-bundled `public/build/manifest.json` bytes.                                                                            |
+| `build_output_inventory_sha256` | Lowercase SHA-256 of the canonical build-output inventory bytes below.                                                                                      |
+| `prepared_at_utc`               | Valid UTC timestamp in `YYYY-MM-DDTHH:MM:SSZ` form.                                                                                                         |
 
 All fields are required, including fields whose value is `null`; additional fields are rejected. Validate against the schema using a Draft 2020-12 validator with `date-time` format assertion enabled. Schema validation is only the first check: independently require the release ID to match `image.local_id`, verify the image/platform and any registry digest, validate the timestamp as an actual date, and recompute every digest from the artifacts. The schema cannot prove these cross-field or filesystem facts. Keep the descriptor and canonical inventories outside the public tree in a trusted directory; their hashes provide integrity checks, not authentication against a party able to replace both data and metadata.
 

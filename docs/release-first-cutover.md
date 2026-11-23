@@ -6,15 +6,15 @@ This is a proposed runbook for review, not authorization or an executable deploy
 
 The user supplied the following production baseline; it has not been independently verified in this repository:
 
-| Item | Reported value |
-| --- | --- |
-| MariaDB volume | `car-market-production_mysql_data` |
-| Car image volume | `car-market-production_car_storage` |
-| Legacy public volume | `car-market-production_public_assets` |
-| Running application image ID | `sha256:8c9fa520b75fd633474e88419a2e6745821542b5d6127cfe073dfdccc6f69f7d` |
-| Live Vite manifest SHA-256 | `36fd96a9b0b8855003cb16402019150888356f4da9a3ba6aa8f876db41f03310` |
-| Public routes | `car-market.maver.ca` and `http://155.138.159.233`, both reported to proxy to `127.0.0.1:8081` |
-| Available resources | Approximately 1.3 GiB RAM and 36 GB disk; availability changes with workload. |
+| Item                         | Reported value                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| MariaDB volume               | `car-market-production_mysql_data`                                                             |
+| Car image volume             | `car-market-production_car_storage`                                                            |
+| Legacy public volume         | `car-market-production_public_assets`                                                          |
+| Running application image ID | `sha256:8c9fa520b75fd633474e88419a2e6745821542b5d6127cfe073dfdccc6f69f7d`                      |
+| Live Vite manifest SHA-256   | `36fd96a9b0b8855003cb16402019150888356f4da9a3ba6aa8f876db41f03310`                             |
+| Public routes                | `car-market.maver.ca` and `http://155.138.159.233`, both reported to proxy to `127.0.0.1:8081` |
+| Available resources          | Approximately 1.3 GiB RAM and 36 GB disk; availability changes with workload.                  |
 
 **The image-bundled manifest has not been inspected. Its comparison with the live manifest is not yet completed.** The current Compose app mounts the legacy public volume over `/var/www/public`, hiding the image-bundled public tree. A matching manifest alone would not prove every public file or the application state matches; compare full inventories as well.
 

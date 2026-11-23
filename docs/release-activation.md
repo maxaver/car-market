@@ -28,19 +28,19 @@ Persist maintenance **before** altering an active slot. Caddy is reported not to
 
 Every state transition holds the host lock, records intent, performs the action, verifies it, and records the observation. A failure does not advance the state. Readiness checks use a protected or loopback path and must not assume an ordinary GET is free of writes; session creation and application behavior may change state.
 
-| State | Preconditions and completion |
-| --- | --- |
-| `STABLE` | Independently establish the running slot, exact image ID, matching release metadata, Caddy routes, and known-good fallback. |
-| `PREPARING` | Resolve the immutable image; run unchanged Stage 6.3A through a wrapper; verify source, staged public tree, manifest, descriptor and image binding. Existing traffic is unchanged. |
-| `PUBLISHED` | Verify collision-free publication of all build outputs, with both current and candidate assets retained. |
-| `CANDIDATE_READY` | Start the inactive pair and verify its actual image ID, mounts, PHP/Nginx pairing, manifest digest, capacity, `/up`, a rendered Inertia page, representative referenced and lazy assets, and safe dependency readiness. `/up` alone is insufficient. |
-| `GATE_INTENT` | Validate and durably install maintenance configuration; reload Caddy; independently verify both public endpoints return maintenance. |
-| `GATED` | Stop admitting public work. Observe and drain existing Caddy/Nginx/PHP requests and any applicable workers. Maintenance alone does not drain in-flight requests. |
-| `DRAINED` | Record that a tested drain criterion passed. If it cannot be demonstrated, remain gated or follow an explicitly approved timeout/interruption policy; a timed-out write may have committed. |
-| `SWITCH_INTENT` | Record intended candidate slot, retain the previous slot, recheck candidate readiness and configuration, and run protected proxy-path checks if a safe local-only mechanism exists. |
-| `CANDIDATE_VERIFIED` | Candidate and retained outputs are ready for a reboot or public reopening. No public route may select it earlier. |
-| `OPEN_INTENT` | Validate and durably install the normal candidate route; reload; verify both public endpoints, release identity, rendered page and representative static outputs. A reload failure or ambiguous result triggers reconciliation, not a blind retry. |
-| `STABLE` | Record the candidate as current only after public checks. Keep the previous slot, exact image, release tree and outputs for the agreed rollback period. |
+| State                | Preconditions and completion                                                                                                                                                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STABLE`             | Independently establish the running slot, exact image ID, matching release metadata, Caddy routes, and known-good fallback.                                                                                                                          |
+| `PREPARING`          | Resolve the immutable image; run unchanged Stage 6.3A through a wrapper; verify source, staged public tree, manifest, descriptor and image binding. Existing traffic is unchanged.                                                                   |
+| `PUBLISHED`          | Verify collision-free publication of all build outputs, with both current and candidate assets retained.                                                                                                                                             |
+| `CANDIDATE_READY`    | Start the inactive pair and verify its actual image ID, mounts, PHP/Nginx pairing, manifest digest, capacity, `/up`, a rendered Inertia page, representative referenced and lazy assets, and safe dependency readiness. `/up` alone is insufficient. |
+| `GATE_INTENT`        | Validate and durably install maintenance configuration; reload Caddy; independently verify both public endpoints return maintenance.                                                                                                                 |
+| `GATED`              | Stop admitting public work. Observe and drain existing Caddy/Nginx/PHP requests and any applicable workers. Maintenance alone does not drain in-flight requests.                                                                                     |
+| `DRAINED`            | Record that a tested drain criterion passed. If it cannot be demonstrated, remain gated or follow an explicitly approved timeout/interruption policy; a timed-out write may have committed.                                                          |
+| `SWITCH_INTENT`      | Record intended candidate slot, retain the previous slot, recheck candidate readiness and configuration, and run protected proxy-path checks if a safe local-only mechanism exists.                                                                  |
+| `CANDIDATE_VERIFIED` | Candidate and retained outputs are ready for a reboot or public reopening. No public route may select it earlier.                                                                                                                                    |
+| `OPEN_INTENT`        | Validate and durably install the normal candidate route; reload; verify both public endpoints, release identity, rendered page and representative static outputs. A reload failure or ambiguous result triggers reconciliation, not a blind retry.   |
+| `STABLE`             | Record the candidate as current only after public checks. Keep the previous slot, exact image, release tree and outputs for the agreed rollback period.                                                                                              |
 
 The design uses a short maintenance window for reliability. It does not promise that all clients see uninterrupted responses, that old JavaScript is compatible with changed application behavior, or that a failed request did not mutate data.
 
