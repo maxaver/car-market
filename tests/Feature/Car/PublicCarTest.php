@@ -408,6 +408,8 @@ test('public listings normalize optional price bounds', function (array $query, 
     'above unsigned maximum' => [['priceFrom' => '4294967296'], null, null, [4294967295, 200, 100, 0]],
     'above PHP integer range' => [['priceFrom' => '999999999999999999999999'], null, null, [4294967295, 200, 100, 0]],
     'unsigned maximum' => [['priceFrom' => '4294967295', 'priceTo' => '4294967295'], 4294967295, 4294967295, [4294967295]],
+    'leading zeros at maximum' => [['priceFrom' => '0000000000004294967295'], 4294967295, null, [4294967295]],
+    'leading zeros above maximum' => [['priceTo' => '0000000000004294967296'], null, null, [4294967295, 200, 100, 0]],
     'reversed valid range' => [['priceFrom' => '200', 'priceTo' => '100'], 200, 100, []],
 ]);
 

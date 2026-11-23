@@ -39,9 +39,13 @@ class CarController extends Controller
             return null;
         }
 
-        $price = (int) $value;
+        $value = ltrim($value, '0');
 
-        return $price <= 4294967295 ? $price : null;
+        if (strlen($value) > 10 || (strlen($value) === 10 && strcmp($value, '4294967295') > 0)) {
+            return null;
+        }
+
+        return (int) $value;
     }
 
     /**
