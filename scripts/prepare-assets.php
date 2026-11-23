@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 /** Prepare a production image's public directory without activating it. */
-
 function fail(string $message): never
 {
     throw new RuntimeException($message);
