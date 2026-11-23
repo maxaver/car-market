@@ -27,6 +27,9 @@
             </div>
         </form>
     </Box>
+    <div v-if="$page.props.flash.error" class="input-error mt-4" role="alert">
+        {{ $page.props.flash.error }}
+    </div>
     <Box v-if="car.images.length" class="mt-4">
         <template #header>Current Car Images</template>
         <section class="mt-4 grid grid-cols-3 gap-4">

@@ -33,6 +33,7 @@ WORKDIR /var/www
 
 # PHP configuration
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 
 # Expose PHP-FPM
 EXPOSE 9000
