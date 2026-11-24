@@ -1,5 +1,7 @@
 <!-- SEED: established with the user before implementation; re-run $impeccable document once there's code to capture the actual tokens and components. -->
+
 ---
+
 name: Car Market
 description: A modern, approachable automotive marketplace design direction.
 ---
@@ -32,16 +34,16 @@ design system has been implemented.
 Use predominantly light surfaces, navy foreground text, and restrained
 blue accents.
 
-| Role | Starting value | Intended use |
-| --- | --- | --- |
-| Primary | `#1D4ED8` | Primary actions, links, and selected indicators |
-| Primary hover | `#1E40AF` | Hover state for primary actions |
-| Foreground | `#0F172A` | Headings and primary text |
-| Muted text | `#64748B` | Supporting text on light surfaces |
-| Canvas | `#F8FAFC` | Page background |
-| Surface | `#FFFFFF` | Cards and other content surfaces |
-| Border | `#CBD5E1` | Subtle decorative separation |
-| Focus | `#1D4ED8` | Visible focus indication against light surfaces |
+| Role          | Starting value | Intended use                                    |
+| ------------- | -------------- | ----------------------------------------------- |
+| Primary       | `#1D4ED8`      | Primary actions, links, and selected indicators |
+| Primary hover | `#1E40AF`      | Hover state for primary actions                 |
+| Foreground    | `#0F172A`      | Headings and primary text                       |
+| Muted text    | `#64748B`      | Supporting text on light surfaces               |
+| Canvas        | `#F8FAFC`      | Page background                                 |
+| Surface       | `#FFFFFF`      | Cards and other content surfaces                |
+| Border        | `#CBD5E1`      | Subtle decorative separation                    |
+| Focus         | `#1D4ED8`      | Visible focus indication against light surfaces |
 
 White text on primary and primary-hover backgrounds is an approved starting
 pairing. Muted text on canvas is close to the normal-text contrast threshold;
