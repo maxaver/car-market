@@ -18,37 +18,63 @@
         'Noto Color Emoji';
 }
 
+@layer base {
+    html {
+        color-scheme: light;
+    }
+}
+
 @layer components {
     .label {
-        @apply mb-1 block text-sm text-white;
+        @apply mb-1 block text-sm text-foreground;
     }
 
     .input {
-        @apply block w-full rounded-md border border-gray-300 p-2 text-white shadow-sm dark:border-gray-600;
+        @apply block w-full rounded-md border border-muted bg-surface p-2 text-foreground shadow-sm placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
     }
 
     .input-error {
-        @apply text-sm text-red-500;
+        @apply text-sm text-red-700;
     }
 
     .btn-primary {
-        @apply rounded-md bg-indigo-600 p-2 font-medium text-white hover:bg-indigo-500;
+        @apply rounded-md bg-primary p-2 font-medium text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-700;
     }
 
     .input-filter-l {
-        @apply rounded-t-md rounded-l-md rounded-r-none rounded-b-md border border-gray-700 bg-gray-800 p-2 text-sm text-gray-400 placeholder:text-gray-600;
+        @apply rounded-t-md rounded-l-md rounded-r-none rounded-b-md border border-muted bg-surface p-2 text-sm text-foreground placeholder:text-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
     }
 
     .input-filter-r {
-        @apply rounded-t-md rounded-l-none rounded-r-md rounded-b-md border border-l-0 border-gray-700 bg-gray-800 p-2 text-sm font-medium text-gray-400 placeholder:text-gray-600;
+        @apply rounded-t-md rounded-l-none rounded-r-md rounded-b-md border border-l-0 border-muted bg-surface p-2 text-sm font-medium text-foreground placeholder:text-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
     }
 
     .btn-normal {
-        @apply rounded-md bg-gray-600 p-2 font-medium text-white hover:bg-gray-500;
+        @apply rounded-md bg-foreground p-2 font-medium text-white hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-700;
     }
 
     .btn-outline {
-        @apply rounded-md border border-gray-800 p-2 shadow-sm hover:border-gray-700 hover:bg-gray-800;
+        @apply rounded-md border border-muted bg-surface p-2 text-foreground shadow-sm hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-gray-200 disabled:cursor-not-allowed disabled:border-gray-400 disabled:bg-gray-100 disabled:text-gray-600;
+    }
+
+    .range-control {
+        @apply h-4 w-full cursor-pointer appearance-none rounded-lg bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+    }
+
+    .range-control::-webkit-slider-runnable-track {
+        @apply h-1.5 rounded-full bg-muted;
+    }
+
+    .range-control::-webkit-slider-thumb {
+        @apply -mt-1.5 h-4 w-4 appearance-none rounded-full bg-primary;
+    }
+
+    .range-control::-moz-range-track {
+        @apply h-1.5 rounded-full bg-muted;
+    }
+
+    .range-control::-moz-range-thumb {
+        @apply h-4 w-4 rounded-full border-0 bg-primary;
     }
 
     .image-container {

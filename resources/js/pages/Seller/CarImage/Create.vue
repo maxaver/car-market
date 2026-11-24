@@ -4,13 +4,13 @@
         <form @submit.prevent="upload">
             <section class="my-4 flex flex-wrap items-center gap-2">
                 <input
-                    class="file::text-gray-400 min-w-0 rounded-md border border-gray-700 file:mr-4 file:border-0 file:bg-gray-800 file:px-4 file:py-2 file:font-medium file:hover:cursor-pointer file:hover:bg-gray-700"
+                    class="min-w-0 rounded-md border border-muted bg-surface text-foreground file:mr-4 file:border-0 file:border-r file:border-muted file:bg-gray-100 file:px-4 file:py-2 file:font-medium file:text-foreground file:hover:cursor-pointer file:hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     type="file"
                     multiple
                     @input="addFiles"
                 />
                 <button
-                    class="btn-outline disabled:cursor-not-allowed disabled:opacity-25"
+                    class="btn-outline"
                     :disabled="!canUpload"
                     type="submit"
                 >

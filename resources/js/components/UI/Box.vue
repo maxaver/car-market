@@ -1,6 +1,8 @@
 <template>
-    <div class="rounded-md border border-gray-800 p-4 text-gray-300 shadow-sm">
-        <div class="font-medium text-white">
+    <div
+        class="rounded-md border border-border bg-surface p-4 text-foreground shadow-sm"
+    >
+        <div class="font-medium text-foreground">
             <slot name="header" />
         </div>
         <slot />

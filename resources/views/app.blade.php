@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark'=> ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
@@ -17,7 +17,7 @@
     </x-inertia::head>
 </head>
 
-<body class="font-sans antialiased bg-purple-500 text-gray-200">
+<body class="font-sans antialiased bg-canvas text-foreground">
     <x-inertia::app />
 </body>
 

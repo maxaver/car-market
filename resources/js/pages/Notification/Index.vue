@@ -1,14 +1,11 @@
 <template>
     <h1 class="mb-4 text-3xl">Your Notifications</h1>
 
-    <section
-        v-if="notifications.data.length"
-        class="text-gray-700 dark:text-gray-400"
-    >
+    <section v-if="notifications.data.length" class="text-foreground">
         <div
             v-for="notification in notifications.data"
             :key="notification.id"
-            class="flex items-center justify-between border-b border-gray-200 py-4 dark:border-gray-800"
+            class="flex items-center justify-between border-b border-border py-4"
         >
             <div>
                 <span
@@ -21,7 +18,7 @@
                                 car: notification.data.car_id,
                             })
                         "
-                        class="text-indigo-600 dark:text-indigo-400"
+                        class="text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >car</Link
                     >
                     was made

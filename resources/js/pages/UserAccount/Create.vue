@@ -53,7 +53,10 @@
                     Create &nbsp;Account
                 </button>
                 <div class="mt-2 text-center">
-                    <Link :href="route('login')" class="text-sm text-white">
+                    <Link
+                        :href="route('login')"
+                        class="text-sm text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
                         Already have an account? Click here.
                     </Link>
                 </div>

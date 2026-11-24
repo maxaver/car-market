@@ -1,6 +1,11 @@
 <template>
     <div class="mb-4">
-        <Link :href="route('seller.car.index')"> ← Go back to Cars </Link>
+        <Link
+            :href="route('seller.car.index')"
+            class="text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+            ← Go back to Cars
+        </Link>
     </div>
 
     <section class="flex flex-col-reverse gap-4 md:grid md:grid-cols-12">
@@ -25,7 +30,7 @@
                 <Price :price="car.price" class="text-2xl font-bold" />
                 <br />
                 <CarDetail :car="car" class="text-lg" />
-                <CarType :car="car" class="text-white" />
+                <CarType :car="car" class="text-foreground" />
             </Box>
             <Box v-if="car.deleted_at" id="images" class="mt-4">
                 <template #header>Car Images</template>

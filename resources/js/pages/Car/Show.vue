@@ -18,7 +18,7 @@
                 <template #header> Basic Information </template>
                 <Price :price="car.price" class="text-2xl font-bold" />
                 <CarType :car="car" class="text-lg" />
-                <CarDetail :car="car" class="text-sm text-white" />
+                <CarDetail :car="car" class="text-sm text-foreground" />
             </Box>
             <Box>
                 <template #header> Monthly Payment </template>
@@ -32,7 +32,7 @@
                         min="0.1"
                         max="30"
                         step="0.1"
-                        class="h-4 w-full cursor-pointer appearance-none rounded-lg bg-gray-300"
+                        class="range-control"
                     />
                     <label class="label">Duration ({{ duration }} years)</label>
                     <input
@@ -41,20 +41,20 @@
                         min="3"
                         max="35"
                         step="1"
-                        class="h-4 w-full cursor-pointer appearance-none rounded-lg bg-gray-300"
+                        class="range-control"
                     />
 
-                    <div class="mt-2 text-gray-600 dark:text-gray-300">
-                        <div class="text-sm text-white">
+                    <div class="mt-2 text-foreground">
+                        <div class="text-sm text-foreground">
                             Your monthly payment
                         </div>
                         <Price
                             :price="monthlyPayment"
-                            class="text-2xl font-bold text-gray-300"
+                            class="text-2xl font-bold text-foreground"
                         />
                     </div>
 
-                    <div class="mt-2 text-white">
+                    <div class="mt-2 text-foreground">
                         <div class="flex justify-between">
                             <div>Total paid</div>
                             <div>
@@ -95,7 +95,7 @@
                 <Link
                     v-if="user && !user.email_verified_at"
                     :href="route('verification.notice')"
-                    class="cursor-pointer text-green-500"
+                    class="cursor-pointer text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     as="button"
                 >
                     Verify your Email
@@ -103,7 +103,7 @@
                 <span v-else>
                     <Link
                         :href="route('login')"
-                        class="cursor-pointer text-blue-900"
+                        class="cursor-pointer text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         as="button"
                     >
                         Sign-In &nbsp;
@@ -111,7 +111,7 @@
                     or
                     <Link
                         :href="route('user-account.create')"
-                        class="cursor-pointer text-blue-900"
+                        class="cursor-pointer text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         as="button"
                     >
                         &nbsp;Register

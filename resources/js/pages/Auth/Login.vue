@@ -30,7 +30,7 @@
                 <div class="mt-2 text-center">
                     <Link
                         :href="route('user-account.create')"
-                        class="text-sm text-white"
+                        class="text-sm text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                         Click here if you don't have an account.
                     </Link>

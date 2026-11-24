@@ -13,21 +13,21 @@
             <div>
                 <Price :price="props.offer.amount" class="text-xl" />
 
-                <div class="text-white">
+                <div class="text-foreground">
                     Difference <Price :price="difference" />
                 </div>
 
-                <div class="text-sm text-white">
+                <div class="text-sm text-foreground">
                     Made by {{ props.offer.bidder.name }}
                 </div>
 
-                <div class="text-sm text-white">Made on {{ madeOn }}</div>
+                <div class="text-sm text-foreground">Made on {{ madeOn }}</div>
             </div>
             <div>
                 <Link
                     v-if="!props.isSold"
                     method="PUT"
-                    class="btn-outline text-xs font-medium text-white"
+                    class="btn-outline text-xs font-medium text-foreground"
                     as="button"
                     :href="
                         route('seller.offer.accept', { offer: props.offer.id })

@@ -10,7 +10,7 @@
                     :min="min"
                     :max="max"
                     step="1000"
-                    class="mt-2 h-4 w-full cursor-pointer appearance-none rounded-lg bg-gray-200 dark:bg-gray-700"
+                    class="range-control mt-2"
                 />
 
                 <button type="submit" class="btn-outline mt-2 w-full text-sm">

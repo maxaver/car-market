@@ -6,7 +6,7 @@
                     id="deleted"
                     v-model="filterForm.deleted"
                     type="checkbox"
-                    class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    class="h-4 w-4 rounded border-muted accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
                 <label for="deleted">Deleted</label>
             </div>

@@ -12,14 +12,14 @@
         >
             <div
                 v-if="car.sold_at != null"
-                class="mb-2 inline-block rounded-md border border-dashed border-green-600 p-1 text-xs font-bold text-green-600 uppercase"
+                class="mb-2 inline-block rounded-md border border-dashed border-green-700 p-1 text-xs font-bold text-green-700 uppercase"
             >
                 sold
             </div>
             <div
                 class="flex flex-col justify-between gap-2 md:flex-row md:items-center"
             >
-                <div :class="{ 'opacity-25': car.deleted_at }">
+                <div>
                     <div class="items-center gap-2 xl:flex">
                         <Price
                             :price="car.price"
@@ -31,7 +31,7 @@
                     <CarDetail :car="car" />
                 </div>
                 <section>
-                    <div class="flex items-center gap-1 text-gray-300">
+                    <div class="flex items-center gap-1 text-foreground">
                         <a
                             class="btn-outline text-xs font-medium"
                             :href="route('car.show', { car: car.id })"

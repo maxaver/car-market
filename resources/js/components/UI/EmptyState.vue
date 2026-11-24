@@ -1,6 +1,6 @@
 <template>
     <Box>
-        <div class="w-full text-center text-2xl font-medium text-white">
+        <div class="w-full text-center text-2xl font-medium text-foreground">
             <slot />
         </div>
     </Box>
