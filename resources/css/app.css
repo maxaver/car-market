@@ -4,6 +4,14 @@
 @source '../../storage/framework/views/*.php';
 
 @theme inline {
+    --color-primary: #1d4ed8;
+    --color-primary-hover: #1e40af;
+    --color-foreground: #0f172a;
+    --color-muted: #64748b;
+    --color-canvas: #f8fafc;
+    --color-surface: #ffffff;
+    --color-border: #cbd5e1;
+    --color-focus: #1d4ed8;
     --font-sans:
         Instrument Sans, ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
