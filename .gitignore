@@ -44,3 +44,6 @@ yarn-error.log
 /opencode.json
 /opencode.jsonc
 /storage/inertia-devtools/
+/.impeccable/baseline/
+/.impeccable/build/
+/assets/plates/road.png
