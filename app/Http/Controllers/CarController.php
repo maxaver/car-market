@@ -19,16 +19,24 @@ class CarController extends Controller
             'priceTo' => $this->normalizePriceBound($request->query('priceTo')),
         ];
 
+        $cars = Car::mostRecent()
+            ->filterCars($filters)
+            ->withoutSold()
+            ->orderByDesc('cars.id')
+            ->with('representativeImage:id,car_id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $hasActiveFilters = $filters['priceFrom'] !== null || $filters['priceTo'] !== null;
+        $hasAvailableCars = $cars->total() > 0
+            || ($hasActiveFilters && Car::withoutSold()->exists());
+
         return inertia(
             'Car/Index',
             [
                 'filters' => $filters,
-                'cars' => Car::mostRecent()
-                    ->filterCars($filters)
-                    ->withoutSold()
-                    ->orderByDesc('cars.id')
-                    ->paginate(10)
-                    ->withQueryString(),
+                'cars' => $cars,
+                'hasAvailableCars' => $hasAvailableCars,
             ]
         );
     }

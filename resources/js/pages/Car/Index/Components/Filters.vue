@@ -1,44 +1,68 @@
 <template>
-    <form @submit.prevent="filter">
-        <div class="mt-4 mb-8 flex flex-wrap gap-2">
-            <div class="flex flex-nowrap items-center">
-                <input
-                    v-model="filterForm.priceFrom"
-                    type="text"
-                    placeholder="Price from"
-                    class="input-filter-l w-28"
-                />
-                <input
-                    v-model="filterForm.priceTo"
-                    type="text"
-                    placeholder="Price to"
-                    class="input-filter-r w-28"
-                />
+    <form class="mt-7" @submit.prevent="filter">
+        <div class="flex flex-wrap items-end gap-3">
+            <div
+                class="grid w-full grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:w-auto"
+            >
+                <div>
+                    <label for="price-from" class="label font-semibold"
+                        >Minimum price</label
+                    >
+                    <input
+                        id="price-from"
+                        v-model="filterForm.priceFrom"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="No minimum"
+                        class="input min-h-11 sm:w-44"
+                    />
+                </div>
+                <div>
+                    <label for="price-to" class="label font-semibold"
+                        >Maximum price</label
+                    >
+                    <input
+                        id="price-to"
+                        v-model="filterForm.priceTo"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="No maximum"
+                        class="input min-h-11 sm:w-44"
+                    />
+                </div>
             </div>
-            <button type="submit" class="btn-normal">Filter</button>
-            <button type="reset" @click="clear">Clear</button>
+            <button type="submit" class="btn-primary min-h-11 px-4">
+                Apply filters
+            </button>
+            <button
+                type="button"
+                class="btn-outline min-h-11 px-4"
+                @click="clear"
+            >
+                Clear
+            </button>
         </div>
     </form>
 </template>
 
 <script setup>
+import { watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 
-const props = defineProps({
-    filters: Object,
-});
-
+const props = defineProps({ filters: { type: Object, required: true } });
 const filterForm = useForm({
     priceFrom: props.filters.priceFrom ?? null,
     priceTo: props.filters.priceTo ?? null,
 });
-
-const filter = () => {
-    filterForm.get(route('car.index'), {
-        preserveScroll: true,
-    });
-};
-
+watch(
+    () => props.filters,
+    (filters) => {
+        filterForm.priceFrom = filters.priceFrom ?? null;
+        filterForm.priceTo = filters.priceTo ?? null;
+    },
+);
+const filter = () =>
+    filterForm.get(route('car.index'), { preserveScroll: true });
 const clear = () => {
     filterForm.priceFrom = null;
     filterForm.priceTo = null;
