@@ -1,62 +1,71 @@
 <template>
-    <Box>
-        <template #header>Make an Offer</template>
-        <div>
-            <form @submit.prevent="makeOffer">
-                <input v-model.number="form.amount" type="text" class="input" />
-                <input
-                    v-model.number="form.amount"
-                    type="range"
-                    :min="min"
-                    :max="max"
-                    step="1000"
-                    class="range-control mt-2"
-                />
-
-                <button type="submit" class="btn-outline mt-2 w-full text-sm">
-                    Make an Offer
-                </button>
-                {{ form.errors.amount }}
-            </form>
-        </div>
-        <div class="mt-2 flex justify-between text-gray-500">
-            <div>Difference</div>
-            <div>
-                <Price :price="difference" />
-            </div>
-        </div>
-    </Box>
+    <h3 class="text-xl font-semibold">Make an offer</h3>
+    <form class="mt-4" novalidate @submit.prevent="makeOffer">
+        <label for="offer-amount" class="label font-medium"
+            >Offer amount (CAD)</label
+        >
+        <input
+            id="offer-amount"
+            ref="offerAmount"
+            :value="form.amount"
+            type="number"
+            inputmode="numeric"
+            step="1"
+            class="input min-h-11"
+            :aria-invalid="Boolean(form.errors.amount)"
+            :aria-describedby="
+                form.errors.amount ? 'offer-help offer-error' : 'offer-help'
+            "
+            @input="form.amount = $event.target.value"
+        />
+        <p id="offer-help" class="mt-2 text-sm">
+            Enter a whole-dollar amount from CA$1 to CA$20,000,000.
+        </p>
+        <p
+            v-if="form.errors.amount"
+            id="offer-error"
+            role="alert"
+            class="input-error mt-2"
+        >
+            {{ form.errors.amount }}
+        </p>
+        <button
+            type="submit"
+            class="btn-primary mt-4 min-h-11 w-full"
+            :disabled="form.processing"
+        >
+            {{ form.processing ? 'Submitting offer…' : 'Submit offer' }}
+        </button>
+        <p role="status" class="sr-only">
+            {{ form.processing ? 'Submitting offer…' : '' }}
+        </p>
+    </form>
 </template>
-
 <script setup>
-import Price from '@/components/Price.vue';
-import Box from '@/components/UI/Box.vue';
-import { useForm, usePage } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
-import { debounce } from 'lodash-es';
-
-const props = defineProps({
-    carId: Number,
-    price: Number,
-});
-const form = useForm({
-    amount: props.price,
-});
-
-const makeOffer = () =>
-    form.post(route('car.offer.store', { car: props.carId }), {
-        preserveScroll: true,
-        preserveState: true,
-    });
-
-const difference = computed(() => form.amount - props.price);
-const min = computed(() => Math.round(props.price / 2));
-const max = computed(() => Math.round(props.price * 2));
-
+import { useForm } from '@inertiajs/vue3';
+import { nextTick, ref, watch } from 'vue';
+import { route } from 'ziggy-js';
+const props = defineProps({ carId: Number, price: Number });
 const emit = defineEmits(['offerUpdated']);
-
+const offerAmount = ref(null);
+const form = useForm({ amount: String(props.price) });
 watch(
     () => form.amount,
-    debounce((value) => emit('offerUpdated', value), 200),
+    (value) => emit('offerUpdated', value),
+    { immediate: true },
 );
+const makeOffer = () => {
+    if (!form.processing)
+        form.post(route('car.offer.store', { car: props.carId }), {
+            preserveScroll: true,
+            preserveState: true,
+            onError: async (errors) => {
+                if (errors.amount) {
+                    await nextTick();
+                    if (offerAmount.value?.isConnected)
+                        offerAmount.value.focus();
+                }
+            },
+        });
+};
 </script>

@@ -32,7 +32,7 @@ class OfferMade extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->line("New offer ({$this->offer->amount}) was made for your car.")
+            ->line('New offer (CA$'.number_format($this->offer->amount).') was made for your car.')
             ->action('See Your Car', route('seller.car.show', ['car' => $this->offer->car_id]))
             ->line('Thank you for using our application!');
     }

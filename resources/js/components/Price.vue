@@ -4,16 +4,11 @@
 
 <script setup>
 import { computed } from 'vue';
+import { formatPrice } from '@/composables/formatPrice.js';
 
 const props = defineProps({
     price: [Number, String],
 });
 
-const formattedPrice = computed(() =>
-    Number(props.price).toLocaleString('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: 0,
-    }),
-);
+const formattedPrice = computed(() => formatPrice(props.price));
 </script>

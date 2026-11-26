@@ -6,6 +6,9 @@ At a 320 CSS pixel viewport with the root text size set to 200%, the
 signed-in shared header's menu control extends beyond the viewport. The
 homepage content itself fits. Review the shared header separately and
 verify the guest, unverified and verified states at enlarged text sizes.
+Stage 5 detail-page review reproduced the overflow for signed-in and guest
+users: at a 320px viewport with a 200% root font size, the document measured
+approximately 425px wide.
 
 ## Guest header overflows with enlarged text
 
@@ -20,10 +23,26 @@ In the final narrow-screen capture with simulated 200% root font size, the
 first vehicle's $45,000 price wraps onto two lines, leaving its last zero on
 the second line. The normal-size catalogue layouts received visual approval.
 
+## Inertia destination focus requires investigation
+
+In sampled keyboard navigation from vehicle detail, focus rested on the
+document body after navigation to the catalogue, sign-in, account creation
+and verification pages. Review application-wide destination focus management
+separately; these observations do not by themselves establish a defect.
+
+## Resolved: offer validation focus
+
+Disabling the focused submit button while an offer was processing moved focus
+to the document body. The offer form now restores focus to the invalid amount
+input after the relevant validation response and Vue DOM update. Keyboard
+checks passed at 1440 × 900, 390 × 844 and 320 × 568: the next Tab reached
+Submit offer, and repeated invalid submissions restored focus again. Processing
+feedback and disabled repeat-submission safeguards remained intact.
+
 ## Validation limitations and deferral
 
 Simulated root-font enlargement is not equivalent to actual browser zoom or
-text-only enlargement. Actual browser zoom, text-only enlargement, and
-screen-reader testing remain unverified; these checks do not establish WCAG
-2.2 AA compliance. The user approved deferring these findings to a dedicated
-final accessibility review before production deployment.
+genuine text-only resizing. Actual 200% and 400% browser zoom, text-only
+resizing and screen-reader testing remain unverified; these checks do not
+establish WCAG 2.2 AA compliance. The user approved deferring these findings
+to a dedicated final accessibility review before production deployment.

@@ -1,157 +1,134 @@
 <template>
-    <div class="flex flex-col-reverse gap-4 md:grid md:grid-cols-12">
-        <Box v-if="car.images.length" class="flex items-center md:col-span-7">
-            <div class="grid grid-cols-2 gap-1">
-                <img
-                    v-for="image in car.images"
-                    :key="image.id"
-                    :src="image.src"
-                    class="image-container"
-                />
+    <div class="mx-auto max-w-7xl pb-10">
+        <Link
+            :href="route('car.index')"
+            class="inline-flex min-h-11 items-center gap-2 text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >← Back to vehicles</Link
+        >
+        <h1
+            class="mt-3 text-3xl leading-tight font-bold break-words text-foreground sm:text-4xl"
+        >
+            {{ car.year }} {{ car.brand }} {{ car.model }}
+        </h1>
+        <p class="mt-1 text-muted capitalize">{{ car.type }}</p>
+        <div class="mt-6 grid min-w-0 gap-6 lg:grid-cols-5 lg:items-start">
+            <div class="flex min-w-0 flex-col gap-6 lg:col-span-3">
+                <VehicleGallery :car="car" />
+                <VehicleSpecifications :car="car" class="hidden lg:block" />
             </div>
-        </Box>
-        <EmptyState v-else class="flex items-center md:col-span-7">
-            No images
-        </EmptyState>
-        <div class="flex flex-col gap-4 md:col-span-5">
-            <Box>
-                <template #header> Basic Information </template>
-                <Price :price="car.price" class="text-2xl font-bold" />
-                <CarType :car="car" class="text-lg" />
-                <CarDetail :car="car" class="text-sm text-foreground" />
-            </Box>
-            <Box>
-                <template #header> Monthly Payment </template>
-                <div>
-                    <label class="label"
-                        >Interest Rate ({{ interestRate }}%):</label
+            <div class="flex min-w-0 flex-col gap-6 lg:col-span-2">
+                <section
+                    aria-labelledby="asking-price"
+                    class="min-w-0 rounded-xl border border-border bg-surface p-5"
+                >
+                    <h2
+                        id="asking-price"
+                        class="text-sm font-medium text-foreground"
                     >
-                    <input
-                        v-model.number="interestRate"
-                        type="range"
-                        min="0.1"
-                        max="30"
-                        step="0.1"
-                        class="range-control"
+                        Asking price
+                    </h2>
+                    <Price
+                        :price="car.price"
+                        class="mt-1 block text-3xl font-bold break-words text-foreground sm:text-4xl"
                     />
-                    <label class="label">Duration ({{ duration }} years)</label>
-                    <input
-                        v-model.number="duration"
-                        type="range"
-                        min="3"
-                        max="35"
-                        step="1"
-                        class="range-control"
-                    />
-
-                    <div class="mt-2 text-foreground">
-                        <div class="text-sm text-foreground">
-                            Your monthly payment
-                        </div>
-                        <Price
-                            :price="monthlyPayment"
-                            class="text-2xl font-bold text-foreground"
+                    <div
+                        class="mt-5 rounded-lg bg-blue-50 p-4 text-foreground sm:p-5"
+                    >
+                        <template v-if="isOwner">
+                            <h3 class="text-xl font-semibold">Your listing</h3>
+                            <p class="mt-2">
+                                You cannot make an offer on your own vehicle.
+                            </p>
+                        </template>
+                        <template v-else-if="!user">
+                            <h3 class="text-xl font-semibold">Make an offer</h3>
+                            <p class="mt-2">
+                                Sign in or create an account to make an offer on
+                                this vehicle.
+                            </p>
+                            <div
+                                class="mt-4 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row"
+                            >
+                                <Link
+                                    :href="route('login')"
+                                    class="btn-primary flex min-h-11 flex-1 items-center justify-center text-center"
+                                    >Sign in</Link
+                                >
+                                <Link
+                                    :href="route('user-account.create')"
+                                    class="btn-outline flex min-h-11 flex-1 items-center justify-center text-center"
+                                    >Create account</Link
+                                >
+                            </div>
+                        </template>
+                        <template v-else-if="!user.email_verified_at">
+                            <h3 class="text-xl font-semibold">Make an offer</h3>
+                            <p class="mt-2">
+                                Verify your email before making an offer on this
+                                vehicle.
+                            </p>
+                            <Link
+                                :href="route('verification.notice')"
+                                class="btn-primary mt-4 inline-flex min-h-11 items-center justify-center"
+                                >Verify email</Link
+                            >
+                        </template>
+                        <OfferMade v-else-if="offerMade" :offer="offerMade" />
+                        <MakeOffer
+                            v-else
+                            :key="car.id"
+                            :car-id="car.id"
+                            :price="car.price"
+                            @offer-updated="draftOffer = $event"
                         />
                     </div>
-
-                    <div class="mt-2 text-foreground">
-                        <div class="flex justify-between">
-                            <div>Total paid</div>
-                            <div>
-                                <Price :price="totalPaid" class="font-medium" />
-                            </div>
-                        </div>
-                        <div class="flex justify-between">
-                            <div>Principal paid</div>
-                            <div>
-                                <Price
-                                    :price="totalPaid - totalInterest"
-                                    class="font-medium"
-                                />
-                            </div>
-                        </div>
-                        <div class="flex justify-between">
-                            <div>Interest paid</div>
-                            <div>
-                                <Price
-                                    :price="totalInterest"
-                                    class="font-medium"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </Box>
-            <div v-if="user && user.email_verified_at">
-                <MakeOffer
-                    v-if="user && !offerMade"
-                    :car-id="car.id"
-                    :price="car.price"
-                    @offer-updated="offer = $event"
+                </section>
+                <VehicleSpecifications :car="car" class="lg:hidden" />
+                <PaymentEstimator
+                    :principal="estimatorPrincipal"
+                    :is-draft="useDraft"
                 />
-                <OfferMade v-if="user && offerMade" :offer="offerMade" />
             </div>
-            <EmptyState v-else>
-                <Link
-                    v-if="user && !user.email_verified_at"
-                    :href="route('verification.notice')"
-                    class="cursor-pointer text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                    as="button"
-                >
-                    Verify your Email
-                </Link>
-                <span v-else>
-                    <Link
-                        :href="route('login')"
-                        class="cursor-pointer text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                        as="button"
-                    >
-                        Sign-In &nbsp;
-                    </Link>
-                    or
-                    <Link
-                        :href="route('user-account.create')"
-                        class="cursor-pointer text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                        as="button"
-                    >
-                        &nbsp;Register
-                    </Link>
-                </span>
-                &nbsp;to&nbsp; make&nbsp; an&nbsp; offer!
-            </EmptyState>
         </div>
     </div>
 </template>
-
 <script setup>
-import CarDetail from '@/components/CarDetail.vue';
-import CarType from '@/components/CarType.vue';
-import Price from '@/components/Price.vue';
-import Box from '@/components/UI/Box.vue';
-import { ref, computed } from 'vue';
-import { useMonthlyPayment } from '@/composables/useMonthlyPayment.js';
-import MakeOffer from '@/pages/Car/Show/Components/MakeOffer.vue';
-import OfferMade from './Show/Components/OfferMade.vue';
-import { usePage, Link } from '@inertiajs/vue3';
-import EmptyState from '@/components/UI/EmptyState.vue';
+import { computed, ref, watch } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
-
-const interestRate = ref(2.5);
-const duration = ref(25);
-
+import Price from '@/components/Price.vue';
+import VehicleGallery from './Show/Components/VehicleGallery.vue';
+import VehicleSpecifications from './Show/Components/VehicleSpecifications.vue';
+import PaymentEstimator from './Show/Components/PaymentEstimator.vue';
+import MakeOffer from './Show/Components/MakeOffer.vue';
+import OfferMade from './Show/Components/OfferMade.vue';
+import { paymentBasis } from '@/composables/paymentCalculations.js';
 const props = defineProps({
-    car: Object,
+    car: { type: Object, required: true },
     offerMade: Object,
 });
-
-const offer = ref(props.car.price);
-
-const { monthlyPayment, totalPaid, totalInterest } = useMonthlyPayment(
-    offer,
-    interestRate,
-    duration,
-);
-
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const isOwner = computed(
+    () => user.value && user.value.id === props.car.by_user_id,
+);
+const eligible = computed(
+    () =>
+        user.value &&
+        user.value.email_verified_at &&
+        !isOwner.value &&
+        !props.offerMade,
+);
+const draftOffer = ref(String(props.car.price));
+watch(
+    () => props.car.id,
+    () => {
+        draftOffer.value = String(props.car.price);
+    },
+);
+const basis = computed(() =>
+    paymentBasis(props.car.price, draftOffer.value, eligible.value),
+);
+const useDraft = computed(() => basis.value.isDraft);
+const estimatorPrincipal = computed(() => basis.value.principal);
 </script>

@@ -36,6 +36,34 @@ test('different bidders can submit offers on the same car', function () {
         ->and($this->mailTransport->messages())->toHaveCount(2);
 });
 
+test('validated offer amounts are stored as numbers in notification JSON', function (int|string $amount) {
+    $this->post(route('car.offer.store', $this->car), ['amount' => $amount])->assertRedirect();
+
+    $offer = $this->car->offers()->sole();
+    $notification = $this->seller->notifications()->sole();
+    $data = json_decode($notification->getRawOriginal('data'), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($offer->amount)->toBe(40000)
+        ->and($data)->toBe([
+            'offer_id' => $offer->id,
+            'car_id' => $this->car->id,
+            'amount' => 40000,
+            'bidder_id' => $this->bidder->id,
+        ])
+        ->and($this->mailTransport->messages())->toHaveCount(1);
+    $this->assertDatabaseCount('offers', 1);
+    $this->assertDatabaseCount('notifications', 1);
+})->with(['numeric string' => '40000', 'number' => 40000]);
+
+test('invalid offer amounts do not persist offers or notifications', function (mixed $amount) {
+    $this->post(route('car.offer.store', $this->car), ['amount' => $amount])
+        ->assertSessionHasErrors('amount');
+
+    $this->assertDatabaseCount('offers', 0);
+    $this->assertDatabaseCount('notifications', 0);
+    expect($this->mailTransport->messages())->toBeEmpty();
+})->with(['fractional' => '1.5', 'empty' => '', 'zero' => '0', 'negative' => '-1', 'above maximum' => '20000001', 'non-numeric' => 'invalid']);
+
 test('duplicate submissions preserve the original offer and do not notify again', function () {
     $this->post(route('car.offer.store', $this->car), ['amount' => 25000])->assertRedirect();
     $this->post(route('car.offer.store', $this->car), ['amount' => 26000])->assertForbidden();

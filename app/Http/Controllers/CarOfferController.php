@@ -29,9 +29,11 @@ class CarOfferController extends Controller
                 403
             );
 
-            $offer = new Offer($request->validate([
+            $validated = $request->validate([
                 'amount' => 'required|integer|min:1|max:20000000',
-            ]));
+            ]);
+            $validated['amount'] = (int) $validated['amount'];
+            $offer = new Offer($validated);
 
             $offer->bidder()->associate($request->user());
 
