@@ -101,6 +101,7 @@ class SellerCarController extends Controller
                 ->filterCars($filters)
                 ->orderBy($filters['by'], $filters['order'])
                 ->orderByDesc('cars.id')
+                ->with('representativeImage:id,car_id')
                 ->withCount('images')
                 ->withCount('offers')
                 ->paginate(5)
