@@ -39,6 +39,17 @@ checks passed at 1440 × 900, 390 × 844 and 320 × 568: the next Tab reached
 Submit offer, and repeated invalid submissions restored focus again. Processing
 feedback and disabled repeat-submission safeguards remained intact.
 
+## Stage 7 seller form and photo-management observations
+
+The Stage 7 isolated browser review sampled field labels, required and invalid
+states, error associations, validation focus, and photo-control names. The
+user reported passing the physical-keyboard checklist for the forms and the
+photo-deletion dialog. Sampled error text on white measured 6.42:1 and primary
+button text measured 6.70:1; sampled input and submit controls were 44px high.
+These observations are limited to the sampled states and do not establish
+WCAG 2.2 AA compliance. See [seller form visual review](seller-form-visual-review.md)
+for the scope and remaining upload-state verification limitations.
+
 ## Validation limitations and deferral
 
 Simulated root-font enlargement is not equivalent to actual browser zoom or

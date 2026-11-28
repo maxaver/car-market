@@ -1,55 +1,63 @@
 <template>
-    <form @submit.prevent="create">
-        <div>
-            <div class="col-span-2">
-                <label class="label">Year:</label>
-                <input v-model.number="form.year" type="text" class="input" />
-                <div v-if="form.errors.year" class="input-error">
-                    {{ form.errors.year }}
-                </div>
+    <div class="mx-auto w-full max-w-[960px]">
+        <Link
+            :href="route('seller.car.index')"
+            class="inline-block rounded text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            >← Back to your vehicles</Link
+        >
+        <h1 class="mt-6 text-3xl font-bold tracking-tight">Add a vehicle</h1>
+        <p class="mt-2">Enter the details for your vehicle listing.</p>
+        <form
+            class="mt-6 rounded-xl border border-border bg-surface p-4 sm:p-6"
+            novalidate
+            @submit.prevent="submit"
+        >
+            <VehicleForm ref="vehicleForm" :form="form" />
+            <p class="mt-6 rounded-lg bg-canvas p-4 text-sm">
+                You can add photos after creating your listing from your
+                vehicles dashboard.
+            </p>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+                <button
+                    type="submit"
+                    class="btn-primary min-h-11 px-5"
+                    :disabled="form.processing"
+                >
+                    {{ form.processing ? 'Adding vehicle…' : 'Add vehicle' }}
+                </button>
+                <Link
+                    :href="route('seller.car.index')"
+                    class="btn-outline flex min-h-11 items-center justify-center px-5"
+                    >Cancel</Link
+                >
             </div>
-            <div class="col-span-2">
-                <label class="label">Brand:</label>
-                <input v-model="form.brand" type="text" class="input" />
-                <div v-if="form.errors.brand" class="input-error">
-                    {{ form.errors.brand }}
-                </div>
-            </div>
-            <div>
-                <label class="label">Model:</label>
-                <input v-model="form.model" type="text" class="input" />
-                <div v-if="form.errors.model" class="input-error">
-                    {{ form.errors.model }}
-                </div>
-            </div>
-            <div>
-                <label class="label">Type:</label>
-                <input v-model="form.type" type="text" class="input" />
-                <div v-if="form.errors.type" class="input-error">
-                    {{ form.errors.type }}
-                </div>
-            </div>
-            <div>
-                <label class="label">Price:</label>
-                <input v-model.number="form.price" type="text" class="input" />
-                <div v-if="form.errors.price" class="input-error">
-                    {{ form.errors.price }}
-                </div>
-            </div>
-        </div>
-        <button type="submit" class="btn-primary">Create Car</button>
-    </form>
+            <p role="status" class="sr-only">
+                {{ form.processing ? 'Adding vehicle…' : '' }}
+            </p>
+        </form>
+    </div>
 </template>
-
 <script setup>
-import { useForm } from '@inertiajs/vue3';
-
-const form = useForm({
-    price: 0,
-    year: 0,
-    brand: '',
-    model: '',
-    type: '',
-});
-const create = () => form.post(route('seller.car.store'));
+import { nextTick, ref } from 'vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import { route } from 'ziggy-js';
+import VehicleForm from './Components/VehicleForm.vue';
+const form = useForm({ year: '', brand: '', model: '', type: '', price: '' });
+const vehicleForm = ref(null);
+let hasErrors = false;
+function submit() {
+    if (form.processing) return;
+    hasErrors = false;
+    form.post(route('seller.car.store'), {
+        onError: () => {
+            hasErrors = true;
+        },
+        onFinish: async () => {
+            if (hasErrors) {
+                await nextTick();
+                vehicleForm.value?.focusFirstError();
+            }
+        },
+    });
+}
 </script>
