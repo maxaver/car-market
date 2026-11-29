@@ -1,79 +1,174 @@
 <template>
-    <form @submit.prevent="register">
-        <div class="mx-auto w-1/2">
+    <div class="mx-auto w-full max-w-[480px] pt-6 pb-12 sm:pt-16">
+        <h1
+            class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+        >
+            Create an account
+        </h1>
+        <p class="mt-2 text-foreground">
+            Join Car Market to buy and sell vehicles.
+        </p>
+        <form class="mt-8 space-y-5" novalidate @submit.prevent="register">
             <div>
-                <label for="name" class="label">Your Name</label>
-                <input
-                    id="name"
-                    v-model="form.name"
-                    type="text"
-                    class="input"
-                />
-                <div v-if="form.errors.name" class="input-error">
-                    {{ form.errors.name }}
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="email" class="label">E-mail</label>
-                <input
-                    id="email"
-                    v-model="form.email"
-                    type="text"
-                    class="input"
-                />
-                <div v-if="form.errors.email" class="input-error">
-                    {{ form.errors.email }}
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="password" class="label">Password</label>
-                <input
-                    id="password"
-                    v-model="form.password"
-                    type="password"
-                    class="input"
-                />
-                <div v-if="form.errors.password" class="input-error">
-                    {{ form.errors.password }}
-                </div>
-            </div>
-            <div class="mt-4">
-                <label for="password_confirmation" class="label"
-                    >Confirm Password</label
+                <label for="name" class="label font-semibold"
+                    >Name <span>(required)</span></label
                 >
                 <input
-                    id="password_confirmation"
-                    v-model="form.password_confirmation"
-                    type="password"
-                    class="input"
+                    id="name"
+                    ref="nameInput"
+                    v-model="form.name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    class="input min-h-12"
+                    :aria-invalid="form.errors.name ? 'true' : undefined"
+                    :aria-describedby="
+                        form.errors.name ? 'name-error' : undefined
+                    "
                 />
+                <p
+                    v-if="form.errors.name"
+                    id="name-error"
+                    class="input-error mt-1"
+                >
+                    {{ form.errors.name }}
+                </p>
             </div>
-            <div class="mt-4">
-                <button class="btn-primary w-full" type="submit">
-                    Create &nbsp;Account
+            <div>
+                <label for="email" class="label font-semibold"
+                    >Email <span>(required)</span></label
+                >
+                <input
+                    id="email"
+                    ref="emailInput"
+                    v-model="form.email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    class="input min-h-12"
+                    :aria-invalid="form.errors.email ? 'true' : undefined"
+                    :aria-describedby="
+                        form.errors.email ? 'email-error' : undefined
+                    "
+                />
+                <p
+                    v-if="form.errors.email"
+                    id="email-error"
+                    class="input-error mt-1"
+                >
+                    {{ form.errors.email }}
+                </p>
+            </div>
+            <div>
+                <label for="password" class="label font-semibold"
+                    >Password <span>(required)</span></label
+                >
+                <PasswordInput
+                    id="password"
+                    ref="passwordInput"
+                    v-model="form.password"
+                    label="password"
+                    autocomplete="new-password"
+                    :invalid="!!form.errors.password"
+                    :described-by="
+                        form.errors.password
+                            ? 'password-help password-error'
+                            : 'password-help'
+                    "
+                />
+                <p id="password-help" class="mt-1 text-sm text-foreground">
+                    At least 8 characters.
+                </p>
+                <p
+                    v-if="form.errors.password"
+                    id="password-error"
+                    class="input-error mt-1"
+                >
+                    {{ form.errors.password }}
+                </p>
+            </div>
+            <div>
+                <label for="password_confirmation" class="label font-semibold"
+                    >Confirm password <span>(required)</span></label
+                >
+                <PasswordInput
+                    id="password_confirmation"
+                    ref="confirmationInput"
+                    v-model="form.password_confirmation"
+                    label="password confirmation"
+                    autocomplete="new-password"
+                    :invalid="!!form.errors.password_confirmation"
+                    :described-by="
+                        form.errors.password_confirmation
+                            ? 'confirmation-error'
+                            : ''
+                    "
+                />
+                <p
+                    v-if="form.errors.password_confirmation"
+                    id="confirmation-error"
+                    class="input-error mt-1"
+                >
+                    {{ form.errors.password_confirmation }}
+                </p>
+            </div>
+            <div>
+                <button
+                    class="btn-primary min-h-12 w-full"
+                    type="submit"
+                    :disabled="form.processing"
+                >
+                    {{
+                        form.processing ? 'Creating account…' : 'Create account'
+                    }}
                 </button>
-                <div class="mt-2 text-center">
+                <p role="status" class="sr-only">
+                    {{
+                        form.processing ? 'Creating account. Please wait.' : ''
+                    }}
+                </p>
+                <p class="mt-4 text-center">
+                    Already have an account?
                     <Link
                         :href="route('login')"
-                        class="text-sm text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        class="rounded-sm text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        >Sign in</Link
                     >
-                        Already have an account? Click here.
-                    </Link>
-                </div>
+                </p>
             </div>
-        </div>
-    </form>
+        </form>
+    </div>
 </template>
 
 <script setup>
-import { useForm, Link } from '@inertiajs/vue3';
+import PasswordInput from '@/components/Auth/PasswordInput.vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import { nextTick, ref } from 'vue';
 import { route } from 'ziggy-js';
 
+const nameInput = ref(null);
+const emailInput = ref(null);
+const passwordInput = ref(null);
+const confirmationInput = ref(null);
 const form = useForm({
-    name: null,
-    email: null,
-    password: null,
-    password_confirmation: null,
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
 });
-const register = () => form.post(route('user-account.store'));
+const register = () => {
+    if (form.processing) return;
+    form.post(route('user-account.store'), {
+        onError: async (errors) => {
+            await nextTick();
+            if (errors.name) nameInput.value?.focus();
+            else if (errors.email) emailInput.value?.focus();
+            else if (errors.password) passwordInput.value?.focus();
+            else if (errors.password_confirmation)
+                confirmationInput.value?.focus();
+        },
+    });
+};
 </script>

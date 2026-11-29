@@ -50,6 +50,15 @@ These observations are limited to the sampled states and do not establish
 WCAG 2.2 AA compliance. See [seller form visual review](seller-form-visual-review.md)
 for the scope and remaining upload-state verification limitations.
 
+## Stage 8 authentication and notification observations
+
+Representative Playwright keyboard traversal sampled the four redesigned
+pages, visible focus indicators, and validation focus recovery. These checks do
+not establish physical-keyboard or comprehensive screen-reader verification.
+See the [authentication and notification visual review](auth-notification-visual-review.md)
+for the scope and remaining verification limitations. Existing application-wide
+findings remain open, including comprehensive interactive target spacing.
+
 ## Validation limitations and deferral
 
 Simulated root-font enlargement is not equivalent to actual browser zoom or
