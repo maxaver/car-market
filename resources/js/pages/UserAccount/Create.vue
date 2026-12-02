@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto w-full max-w-[480px] pt-6 pb-12 sm:pt-16">
+        <Head title="Create Account" />
         <h1
             class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
@@ -144,7 +145,7 @@
 
 <script setup>
 import PasswordInput from '@/components/Auth/PasswordInput.vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { nextTick, ref } from 'vue';
 import { route } from 'ziggy-js';
 

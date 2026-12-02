@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto max-w-7xl text-foreground">
+        <Head title="My Vehicles" />
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h1
@@ -232,7 +233,7 @@
 </template>
 <script setup>
 import { ref, nextTick } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import Price from '@/components/Price.vue';
 import SellerFilters from './Index/Components/SellerFilters.vue';

@@ -1,5 +1,6 @@
 <template>
     <div class="pb-8">
+        <Head title="Notifications" />
         <h1
             class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
@@ -106,10 +107,13 @@
             <EmptyState>No notifications yet.</EmptyState>
         </div>
         <div
-            v-if="notifications.data.length"
+            v-if="notifications.data.length && notifications.last_page > 1"
             class="mt-8 flex w-full justify-center"
         >
-            <Pagination :links="notifications.links" />
+            <Pagination
+                :links="notifications.links"
+                label="Notification pagination"
+            />
         </div>
     </div>
 </template>
@@ -119,7 +123,7 @@ import Price from '@/components/Price.vue';
 import EmptyState from '@/components/UI/EmptyState.vue';
 import Pagination from '@/components/UI/Pagination.vue';
 import { formatPrice } from '@/composables/formatPrice.js';
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { nextTick, onBeforeUnmount, reactive } from 'vue';
 import { route } from 'ziggy-js';
 

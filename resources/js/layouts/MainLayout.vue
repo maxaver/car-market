@@ -10,7 +10,9 @@
             aria-label="Main navigation"
             class="mx-auto max-w-7xl px-4 lg:px-8"
         >
-            <div class="flex min-h-16 items-center justify-between gap-4">
+            <div
+                class="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 lg:py-0"
+            >
                 <Link
                     :href="route('main')"
                     class="shrink-0 rounded-md text-xl font-bold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
@@ -143,7 +145,7 @@
                     type="button"
                     :aria-expanded="menuOpen"
                     aria-controls="mobile-navigation"
-                    class="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-foreground hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+                    class="ml-auto flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-foreground hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
                     @click="menuOpen = !menuOpen"
                 >
                     <span>{{ menuOpen ? 'Close' : 'Menu' }}</span>
@@ -285,7 +287,12 @@
             </div>
         </nav>
     </header>
-    <main id="main-content" tabindex="-1" class="container mx-auto w-full p-4">
+    <main
+        id="main-content"
+        ref="mainContent"
+        tabindex="-1"
+        class="container mx-auto w-full p-4"
+    >
         <div
             v-if="flashSuccess"
             role="status"
@@ -298,8 +305,9 @@
 </template>
 
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { isPageNavigation } from '@/lib/navigationFocus.js';
 import { route } from 'ziggy-js';
 
 const page = usePage();
@@ -313,7 +321,50 @@ const notificationLabel = computed(
     () => `Notifications, ${notificationCount.value} unread`,
 );
 const menuOpen = ref(false);
+const mainContent = ref(null);
 const isCurrent = (name) => route().current(name);
+
+const visits = new Map();
+let removeNavigationListeners = [];
+onMounted(() => {
+    removeNavigationListeners = [
+        router.on('start', ({ detail: { visit } }) => {
+            visits.set(visit.id, {
+                visit,
+                origin: { component: page.component, url: page.url },
+            });
+        }),
+        router.on('success', ({ detail: { page: destination, visitId } }) => {
+            const started = visits.get(visitId);
+            if (
+                !started ||
+                !isPageNavigation(started.visit, started.origin, destination)
+            )
+                return;
+
+            nextTick(() => {
+                const active = document.activeElement;
+                if (
+                    page.component === destination.component &&
+                    page.url === destination.url &&
+                    document.hasFocus() &&
+                    (active === document.body ||
+                        active === document.documentElement ||
+                        (active && active.getClientRects().length === 0))
+                ) {
+                    mainContent.value?.focus({ preventScroll: true });
+                }
+            });
+        }),
+        router.on('finish', ({ detail: { visit } }) => {
+            visits.delete(visit.id);
+        }),
+    ];
+});
+onUnmounted(() => {
+    removeNavigationListeners.forEach((remove) => remove());
+    visits.clear();
+});
 
 watch(
     () => page.url,

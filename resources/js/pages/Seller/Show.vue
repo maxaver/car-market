@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto max-w-7xl text-foreground">
+        <Head title="Vehicle Offers" />
         <Link
             :href="route('seller.car.index')"
             class="inline-block rounded-md text-primary underline underline-offset-2 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -146,7 +147,7 @@
 </template>
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import Price from '@/components/Price.vue';
 import { formatPrice } from '@/composables/formatPrice.js';

@@ -1,5 +1,8 @@
 # Accessibility issues
 
+The early observations below are retained as historical context. See the Stage 9
+dispositions for the accepted corrections and remaining verification gaps.
+
 ## Signed-in mobile header overflows with enlarged text
 
 At a 320 CSS pixel viewport with the root text size set to 200%, the
@@ -56,13 +59,47 @@ Representative Playwright keyboard traversal sampled the four redesigned
 pages, visible focus indicators, and validation focus recovery. These checks do
 not establish physical-keyboard or comprehensive screen-reader verification.
 See the [authentication and notification visual review](auth-notification-visual-review.md)
-for the scope and remaining verification limitations. Existing application-wide
-findings remain open, including comprehensive interactive target spacing.
+for the scope and remaining verification limitations. Comprehensive interactive
+target spacing remains unverified.
 
 ## Validation limitations and deferral
 
 Simulated root-font enlargement is not equivalent to actual browser zoom or
-genuine text-only resizing. Actual 200% and 400% browser zoom, text-only
-resizing and screen-reader testing remain unverified; these checks do not
-establish WCAG 2.2 AA compliance. The user approved deferring these findings
-to a dedicated final accessibility review before production deployment.
+genuine text-only resizing. Earlier reviews deferred actual browser zoom,
+text-only resizing and screen-reader testing. Subsequent owner-reported manual zoom checks cover selected flows only;
+native text-only resizing and comprehensive screen-reader testing remain
+unverified. These checks do not establish WCAG 2.2 AA compliance.
+
+## Stage 9 finding dispositions
+
+The original priorities are retained alongside the later accepted reassessments.
+The corrections are accepted; their targeted verification is not exhaustive.
+See the [application accessibility review](application-accessibility-review.md).
+
+- **S9.1-01 — Header responsiveness (P1 originally; reassessed P2):** The
+  header overflowed narrow viewports with enlarged root text. Responsive header
+  wrapping was corrected. Automated viewport samples and an owner-reported
+  manual review showed improvement; complete text-clipping, overlap and zoom
+  coverage remains unverified.
+- **S9.1-02 — Catalogue prices (P2 originally; reassessed P3):** Prices wrapped
+  poorly at enlarged text sizes. Card price and estimate wrapping was corrected.
+  Automated samples passed and the owner reported the extreme price and estimate
+  readable without clipping. Long words and numbers can still wrap across lines
+  at narrow widths with enlarged root text.
+- **S9.1-03 — Navigation focus (P1 originally; reassessed P2):** Sampled
+  Inertia visits and filters could leave focus on the body; that alone was not
+  proof of an accessibility failure. Targeted navigation and filter focus
+  handling was added. Sampled automated and owner-reported keyboard flows
+  improved; full traversal and screen-reader orientation remain unverified.
+- **S9.1-04 — Notification pagination (P1):** Controls overflowed narrow
+  viewports and lacked a named landmark. Pagination now wraps within a named
+  navigation landmark with descriptive links, current-page semantics and
+  noninteractive unavailable controls. Automated and owner-reported keyboard
+  samples passed; complete traversal and ellipsis behavior remain unverified.
+- **S9.1-05 — Document titles (P2):** Sampled pages used a generic title.
+  Page-specific and dynamic titles were added. Direct-page and sampled
+  navigation/history checks passed; server-rendered titles were not verified.
+- **S9.4B-01 — Single-page notification pagination (P3):** A single page
+  showed redundant pagination. The notification page now suppresses it when
+  there is only one page. Empty, single-page and multi-page browser samples
+  passed after the correction.

@@ -47,7 +47,8 @@
                         :price="car.price"
                         class="min-w-0 text-2xl font-bold break-words"
                     />
-                    <span class="text-sm text-muted"
+                    <span
+                        class="max-w-full min-w-0 text-sm break-words text-muted"
                         >Est. <Price :price="monthlyPayment" />/mo</span
                     >
                 </div>

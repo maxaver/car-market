@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto w-full max-w-2xl pt-6 pb-12 sm:pt-16">
+        <Head title="Verify Your Email" />
         <section
             class="sm:rounded-xl sm:border sm:border-border sm:bg-surface sm:px-10 sm:py-12 sm:text-center"
         >
@@ -40,7 +41,7 @@
 </template>
 
 <script setup>
-import { router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { route } from 'ziggy-js';
 

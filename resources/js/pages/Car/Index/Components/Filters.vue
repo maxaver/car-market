@@ -1,5 +1,5 @@
 <template>
-    <form class="mt-7" @submit.prevent="filter">
+    <form ref="filterElement" class="mt-7" @submit.prevent="filter">
         <div class="flex flex-wrap items-end gap-3">
             <div
                 class="grid w-full grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:w-auto"
@@ -46,10 +46,11 @@
 </template>
 
 <script setup>
-import { watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 
 const props = defineProps({ filters: { type: Object, required: true } });
+const filterElement = ref(null);
 const filterForm = useForm({
     priceFrom: props.filters.priceFrom ?? null,
     priceTo: props.filters.priceTo ?? null,
@@ -61,8 +62,34 @@ watch(
         filterForm.priceTo = filters.priceTo ?? null;
     },
 );
-const filter = () =>
-    filterForm.get(route('car.index'), { preserveScroll: true });
+const filter = () => {
+    const focused = document.activeElement;
+    const hadFocus = filterElement.value?.contains(focused);
+
+    filterForm.get(route('car.index'), {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: async () => {
+            await nextTick();
+            if (
+                hadFocus &&
+                document.hasFocus() &&
+                (document.activeElement === document.body ||
+                    document.activeElement === document.documentElement)
+            ) {
+                const target =
+                    focused instanceof HTMLElement &&
+                    focused.isConnected &&
+                    !focused.matches(':disabled')
+                        ? focused
+                        : filterElement.value?.querySelector(
+                              'button[type="submit"]',
+                          );
+                target?.focus({ preventScroll: true });
+            }
+        },
+    });
+};
 const clear = () => {
     filterForm.priceFrom = null;
     filterForm.priceTo = null;

@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto max-w-7xl pb-10">
+        <Head :title="`${car.year} ${car.brand} ${car.model}`" />
         <Link
             :href="route('car.index')"
             class="inline-flex min-h-11 items-center gap-2 text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -94,7 +95,7 @@
 </template>
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import Price from '@/components/Price.vue';
 import VehicleGallery from './Show/Components/VehicleGallery.vue';

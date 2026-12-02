@@ -8,7 +8,7 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "test:payment": "node --test tests/Frontend/payment.test.js",
+        "test:payment": "node --test tests/Frontend/payment.test.js tests/Frontend/navigation-focus.test.js",
         "types:check": "vue-tsc --noEmit"
     },
     "dependencies": {

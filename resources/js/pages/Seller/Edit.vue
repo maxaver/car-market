@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto w-full max-w-[960px]">
+        <Head title="Edit Vehicle" />
         <Link
             :href="route('seller.car.index')"
             class="inline-block rounded text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
@@ -38,7 +39,7 @@
 </template>
 <script setup>
 import { nextTick, ref } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import VehicleForm from './Components/VehicleForm.vue';
 const props = defineProps({ car: { type: Object, required: true } });

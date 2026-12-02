@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto w-full max-w-6xl">
+        <Head title="Manage Vehicle Photos" />
         <Link
             :href="route('seller.car.index')"
             class="inline-block rounded text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
@@ -279,7 +280,7 @@
 </template>
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { Link, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import VehicleImage from '../Components/VehicleImage.vue';
 import ConfirmDialog from '../Components/ConfirmDialog.vue';

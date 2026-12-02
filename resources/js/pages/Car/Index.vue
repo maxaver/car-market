@@ -1,5 +1,6 @@
 <template>
     <div class="mx-auto max-w-7xl pb-10">
+        <Head title="Cars for Sale" />
         <header class="pt-6 sm:pt-8">
             <h1
                 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
@@ -78,7 +79,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import Car from '@/pages/Car/Index/Components/Car.vue';
 import Filters from '@/pages/Car/Index/Components/Filters.vue';
 import CataloguePagination from '@/pages/Car/Index/Components/CataloguePagination.vue';

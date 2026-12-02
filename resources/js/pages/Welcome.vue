@@ -3,6 +3,7 @@
         class="relative left-1/2 w-screen -translate-x-1/2"
         :class="{ '-mt-4': !page.props.flash.success }"
     >
+        <Head title="Find Your Next Vehicle" />
         <section
             class="relative flex flex-col bg-surface xl:block xl:min-h-[min(40vw,580px)]"
         >
@@ -95,7 +96,7 @@
 </template>
 
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import roadWebp from '../../images/open-road.webp';
 
