@@ -331,6 +331,9 @@ def prepare(containers):
     build = STATE / "build"
     build.mkdir(mode=0o700)
     stage_copy(ROOT / "docker/php/Dockerfile", build / "Dockerfile")
+    (build / "docker").mkdir(mode=0o700)
+    (build / "docker/php").mkdir(mode=0o700)
+    stage_copy(ROOT / "docker/php/uploads.ini", build / "docker/php/uploads.ini")
     (STATE / "prepared").touch(exist_ok=False, mode=0o600)
     print("Prepared private credentials and source snapshot. Source edits require destroy and prepare.")
 
