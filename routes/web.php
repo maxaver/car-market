@@ -13,7 +13,9 @@ use App\Http\Controllers\SellerCarImageController;
 use App\Http\Controllers\UserAccountController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 Route::get('/', [IndexController::class, 'show'])->name('main');
 
@@ -21,10 +23,10 @@ Route::resource('car', CarController::class)->only(['index', 'show']);
 
 Route::get('car-images/{image}', CarImageController::class)->whereNumber('image')->name('car.image.show');
 
-Route::resource('user-account', UserAccountController::class)->only(['create', 'store']);
+Route::resource('user-account', UserAccountController::class)->only(['create', 'store'])->middlewareFor('store', 'throttle:registration');
 
 Route::resource('car.offer', CarOfferController::class)
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'throttle:offer-submission'])
     ->only(['store']);
 
 Route::resource('notification', NotificationController::class)
@@ -47,10 +49,24 @@ Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $requ
 })->middleware(['auth', 'signed'])->name('verification.verify');
 
 Route::post('/email/verification-notification', function (Request $request) {
-    $request->user()->sendEmailVerificationNotification();
+    if ($request->user()->hasVerifiedEmail()) {
+        return redirect()->route('main');
+    }
+
+    try {
+        $request->user()->sendEmailVerificationNotification();
+    } catch (TransportExceptionInterface) {
+        try {
+            Log::warning('Verification email resend failed.', ['user_id' => $request->user()->id]);
+        } catch (Throwable) {
+            // Logging must not prevent retrying the verification email.
+        }
+
+        return back()->with('error', 'The verification email could not be sent. Please try again.');
+    }
 
     return back()->with('success', 'Verification link sent!');
-})->middleware(['auth', 'throttle:6,1'])->name('verification.send');
+})->middleware(['auth', 'throttle:verification-resend'])->name('verification.send');
 
 Route::get('login', [AuthController::class, 'create'])->middleware('guest')->name('login');
 Route::post('login', [AuthController::class, 'store'])->name('login.store');

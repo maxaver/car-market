@@ -7,7 +7,10 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Response;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Throwable;
 
 class UserAccountController extends Controller
 {
@@ -25,9 +28,21 @@ class UserAccountController extends Controller
         ]));
 
         Auth::login($user);
-        event(new Registered($user));
+        try {
+            // A future Registered listener may also throw this exception or be skipped after a failure.
+            event(new Registered($user));
+        } catch (TransportExceptionInterface) {
+            try {
+                Log::warning('Registration verification email failed.', ['user_id' => $user->id]);
+            } catch (Throwable) {
+                // Logging must not prevent recovery from a mail failure.
+            }
 
-        return redirect()->route('car.index')
-            ->with('success', 'User account created successfully. Please check your email for verification.');
+            return redirect()->route('verification.notice')
+                ->with('error', 'Your account was created, but the verification email could not be sent. Please try again.');
+        }
+
+        return redirect()->route('verification.notice')
+            ->with('success', 'Your account was created and a verification email was sent.');
     }
 }

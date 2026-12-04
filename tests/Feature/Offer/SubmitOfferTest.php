@@ -36,6 +36,17 @@ test('different bidders can submit offers on the same car', function () {
         ->and($this->mailTransport->messages())->toHaveCount(2);
 });
 
+test('offer attempts are limited per user without side effects', function () {
+    foreach (range(1, 10) as $attempt) {
+        $this->post(route('car.offer.store', $this->car), ['amount' => 0])->assertSessionHasErrors('amount');
+    }
+    $this->post(route('car.offer.store', $this->car), ['amount' => 25000])->assertStatus(429)->assertHeader('Retry-After');
+    $this->assertDatabaseCount('offers', 0);
+    $this->assertDatabaseCount('notifications', 0);
+    $this->actingAs(User::factory()->create())->post(route('car.offer.store', $this->car), ['amount' => 25000])->assertRedirect();
+    $this->assertDatabaseCount('offers', 1);
+});
+
 test('validated offer amounts are stored as numbers in notification JSON', function (int|string $amount) {
     $this->post(route('car.offer.store', $this->car), ['amount' => $amount])->assertRedirect();
 

@@ -10,6 +10,9 @@
             Join Car Market to buy and sell vehicles.
         </p>
         <form class="mt-8 space-y-5" novalidate @submit.prevent="register">
+            <p v-if="requestFailure" role="alert" class="input-error">
+                {{ requestFailure }}
+            </p>
             <div>
                 <label for="name" class="label font-semibold"
                     >Name <span>(required)</span></label
@@ -117,6 +120,7 @@
             </div>
             <div>
                 <button
+                    ref="submitButton"
                     class="btn-primary min-h-12 w-full"
                     type="submit"
                     :disabled="form.processing"
@@ -153,6 +157,8 @@ const nameInput = ref(null);
 const emailInput = ref(null);
 const passwordInput = ref(null);
 const confirmationInput = ref(null);
+const submitButton = ref(null);
+const requestFailure = ref('');
 const form = useForm({
     name: '',
     email: '',
@@ -161,7 +167,24 @@ const form = useForm({
 });
 const register = () => {
     if (form.processing) return;
+    requestFailure.value = '';
+    const button = submitButton.value;
+    const restore = document.activeElement === button;
+    let interrupted = false;
+    let throttled = false;
+    const markInteraction = () => (interrupted = true);
+    document.addEventListener('pointerdown', markInteraction, true);
+    document.addEventListener('keydown', markInteraction, true);
+    document.addEventListener('focusin', markInteraction, true);
     form.post(route('user-account.store'), {
+        onHttpException: (response) => {
+            if (response.status !== 429) return;
+            throttled = true;
+            form.clearErrors();
+            requestFailure.value =
+                'Too many registration attempts. Please wait and try again.';
+            return false;
+        },
         onError: async (errors) => {
             await nextTick();
             if (errors.name) nameInput.value?.focus();
@@ -169,6 +192,23 @@ const register = () => {
             else if (errors.password) passwordInput.value?.focus();
             else if (errors.password_confirmation)
                 confirmationInput.value?.focus();
+        },
+        onFinish: async () => {
+            await nextTick();
+            document.removeEventListener('pointerdown', markInteraction, true);
+            document.removeEventListener('keydown', markInteraction, true);
+            document.removeEventListener('focusin', markInteraction, true);
+            if (
+                throttled &&
+                restore &&
+                !interrupted &&
+                button?.isConnected &&
+                !button.disabled &&
+                button.getClientRects().length &&
+                document.hasFocus() &&
+                document.activeElement === document.body
+            )
+                button.focus();
         },
     });
 };

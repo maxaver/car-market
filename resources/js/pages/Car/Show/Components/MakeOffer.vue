@@ -1,6 +1,9 @@
 <template>
     <h3 class="text-xl font-semibold">Make an offer</h3>
     <form class="mt-4" novalidate @submit.prevent="makeOffer">
+        <p v-if="requestFailure" role="alert" class="input-error">
+            {{ requestFailure }}
+        </p>
         <label for="offer-amount" class="label font-medium"
             >Offer amount (CAD)</label
         >
@@ -30,6 +33,7 @@
             {{ form.errors.amount }}
         </p>
         <button
+            ref="submitButton"
             type="submit"
             class="btn-primary mt-4 min-h-11 w-full"
             :disabled="form.processing"
@@ -48,6 +52,8 @@ import { route } from 'ziggy-js';
 const props = defineProps({ carId: Number, price: Number });
 const emit = defineEmits(['offerUpdated']);
 const offerAmount = ref(null);
+const submitButton = ref(null);
+const requestFailure = ref('');
 const form = useForm({ amount: String(props.price) });
 watch(
     () => form.amount,
@@ -55,10 +61,27 @@ watch(
     { immediate: true },
 );
 const makeOffer = () => {
-    if (!form.processing)
+    if (!form.processing) {
+        requestFailure.value = '';
+        const button = submitButton.value;
+        const restore = document.activeElement === button;
+        let interrupted = false;
+        let throttled = false;
+        const markInteraction = () => (interrupted = true);
+        document.addEventListener('pointerdown', markInteraction, true);
+        document.addEventListener('keydown', markInteraction, true);
+        document.addEventListener('focusin', markInteraction, true);
         form.post(route('car.offer.store', { car: props.carId }), {
             preserveScroll: true,
             preserveState: true,
+            onHttpException: (response) => {
+                if (response.status !== 429) return;
+                throttled = true;
+                form.clearErrors();
+                requestFailure.value =
+                    'Too many offers submitted. Please wait and try again.';
+                return false;
+            },
             onError: async (errors) => {
                 if (errors.amount) {
                     await nextTick();
@@ -66,6 +89,28 @@ const makeOffer = () => {
                         offerAmount.value.focus();
                 }
             },
+            onFinish: async () => {
+                await nextTick();
+                document.removeEventListener(
+                    'pointerdown',
+                    markInteraction,
+                    true,
+                );
+                document.removeEventListener('keydown', markInteraction, true);
+                document.removeEventListener('focusin', markInteraction, true);
+                if (
+                    throttled &&
+                    restore &&
+                    !interrupted &&
+                    button?.isConnected &&
+                    !button.disabled &&
+                    button.getClientRects().length &&
+                    document.hasFocus() &&
+                    document.activeElement === document.body
+                )
+                    button.focus();
+            },
         });
+    }
 };
 </script>

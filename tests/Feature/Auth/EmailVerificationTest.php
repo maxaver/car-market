@@ -4,9 +4,12 @@ use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -73,13 +76,36 @@ test('authenticated users can resend a verification email', function () {
     Notification::assertSentTo($user, VerifyEmail::class);
 });
 
-test('verification resend is limited to six requests per minute', function () {
+test('verification resend is limited to three requests per ten minutes per user', function () {
     Notification::fake();
     $user = User::factory()->unverified()->create();
     $this->actingAs($user);
-    foreach (range(1, 6) as $attempt) {
+    foreach (range(1, 3) as $attempt) {
         $this->post(route('verification.send'))->assertRedirect();
     }
-    $this->post(route('verification.send'))->assertStatus(429);
-    Notification::assertSentToTimes($user, VerifyEmail::class, 6);
+    $this->post(route('verification.send'))->assertStatus(429)->assertHeader('Retry-After');
+    Notification::assertSentToTimes($user, VerifyEmail::class, 3);
+    $other = User::factory()->unverified()->create();
+    $this->actingAs($other)->post(route('verification.send'))->assertRedirect();
+    Notification::assertSentToTimes($other, VerifyEmail::class, 1);
+});
+
+test('verified users do not receive another verification email', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+    $this->actingAs($user)->post(route('verification.send'))->assertRedirect(route('main'));
+    Notification::assertNothingSent();
+});
+
+test('resend transport failure can be retried', function () {
+    $user = User::factory()->unverified()->create();
+    $mailer = Mail::mailer();
+    $original = $mailer->getSymfonyTransport();
+    $transport = Mockery::mock(TransportInterface::class);
+    $transport->shouldReceive('send')->once()->andThrow(new TransportException('private details'));
+    $mailer->setSymfonyTransport($transport);
+    $this->actingAs($user)->from(route('verification.notice'))->post(route('verification.send'))
+        ->assertRedirect()->assertSessionHas('error');
+    $mailer->setSymfonyTransport($original);
+    $this->post(route('verification.send'))->assertRedirect()->assertSessionHas('success');
 });
