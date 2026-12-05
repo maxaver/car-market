@@ -72,6 +72,10 @@ WORKDIR /var/www
 
 COPY --from=build --chown=www-data:www-data /var/www /var/www
 
+# Ensure public assets are readable by the separate Nginx worker.
+RUN find /var/www/public -type d -exec chmod 0755 {} + \
+    && find /var/www/public -type f -exec chmod 0644 {} +
+
 RUN mkdir -p \
     storage/app/public \
     storage/framework/cache \
