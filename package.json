@@ -39,5 +39,10 @@
         "@rollup/rollup-linux-x64-gnu": "4.9.5",
         "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1"
+    },
+    "overrides": {
+        "oxfmt@0.64.0": {
+            "tinypool": "2.1.2"
+        }
     }
 }
