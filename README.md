@@ -88,17 +88,17 @@ Accessibility considerations are integrated throughout the application.
 
 ## Technology Stack
 
-| Layer | Technologies |
-| --- | --- |
-| Backend | PHP 8.5, Laravel 13, Eloquent ORM |
-| Frontend | Vue 3, Inertia.js, Tailwind CSS 4, TypeScript |
-| Database | MariaDB, SQLite for automated testing |
-| Build Tooling | Node.js 22, Vite, Vite Plus |
-| Email | Laravel Mail, Resend, Mailpit for local development |
-| Infrastructure | Docker, Docker Compose, PHP-FPM, Nginx, Caddy |
-| Testing | Pest, PHPUnit, Node.js Test Runner |
-| Code Quality | PHPStan, Larastan, Laravel Pint, vue-tsc |
-| Continuous Integration | GitHub Actions |
+| Layer                  | Technologies                                        |
+| ---------------------- | --------------------------------------------------- |
+| Backend                | PHP 8.5, Laravel 13, Eloquent ORM                   |
+| Frontend               | Vue 3, Inertia.js, Tailwind CSS 4, TypeScript       |
+| Database               | MariaDB, SQLite for automated testing               |
+| Build Tooling          | Node.js 22, Vite, Vite Plus                         |
+| Email                  | Laravel Mail, Resend, Mailpit for local development |
+| Infrastructure         | Docker, Docker Compose, PHP-FPM, Nginx, Caddy       |
+| Testing                | Pest, PHPUnit, Node.js Test Runner                  |
+| Code Quality           | PHPStan, Larastan, Laravel Pint, vue-tsc            |
+| Continuous Integration | GitHub Actions                                      |
 
 ## Application Architecture
 
