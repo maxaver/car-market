@@ -11,18 +11,6 @@ class CarPolicy
     use HandlesAuthorization;
 
     /**
-     * Determine whether the user can perform any action on the model.
-     */
-    public function before(?User $user): ?bool
-    {
-        if ($user->is_admin) {
-            return true;
-        }
-
-        return null;
-    }
-
-    /**
      * Determine whether the user can view any models.
      */
     public function viewAny(?User $user, Car $car): bool
