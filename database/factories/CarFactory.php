@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ModerationStatus;
 use App\Models\Car;
 use Faker\Generator;
 use Faker\Provider\FakeCar;
@@ -14,6 +15,21 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class CarFactory extends Factory
 {
+    public function pending(): static
+    {
+        return $this->state(fn (): array => ['moderation_status' => ModerationStatus::Pending]);
+    }
+
+    public function approved(): static
+    {
+        return $this->state(fn (): array => ['moderation_status' => ModerationStatus::Approved]);
+    }
+
+    public function rejected(): static
+    {
+        return $this->state(fn (): array => ['moderation_status' => ModerationStatus::Rejected]);
+    }
+
     /**
      * Define the model's default state.
      *

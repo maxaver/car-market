@@ -10,6 +10,11 @@ class CarPolicy
 {
     use HandlesAuthorization;
 
+    public function moderate(User $user, Car $car): bool
+    {
+        return $user->is_admin && $user->hasVerifiedEmail();
+    }
+
     /**
      * Determine whether the user can view any models.
      */
@@ -23,11 +28,11 @@ class CarPolicy
      */
     public function view(User $user, Car $car): bool
     {
-        if ($car->by_user_id === $user->id) {
+        if ($car->by_user_id === $user->id && $user->hasVerifiedEmail()) {
             return true;
         }
 
-        return $car->sold_at === null;
+        return $car->isPubliclyVisible();
     }
 
     /**
@@ -53,7 +58,7 @@ class CarPolicy
      */
     public function delete(User $user, Car $car): bool
     {
-        return $user->id === $car->by_user_id;
+        return $user->id === $car->by_user_id && $user->hasVerifiedEmail();
     }
 
     /**
@@ -61,7 +66,7 @@ class CarPolicy
      */
     public function restore(User $user, Car $car): bool
     {
-        return $user->id === $car->by_user_id;
+        return $user->id === $car->by_user_id && $user->hasVerifiedEmail() && $car->trashed() && $car->deletion_origin === 'seller';
     }
 
     /**
@@ -69,6 +74,6 @@ class CarPolicy
      */
     public function forceDelete(User $user, Car $car): bool
     {
-        return $user->id === $car->by_user_id;
+        return false;
     }
 }

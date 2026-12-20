@@ -201,9 +201,18 @@ final class ConcurrencyEnvironment
             self::check(in_array(basename($migration, '.php'), $applied, true), 'Schema has pending migrations.');
         }
         $indexes = $pdo->query("SELECT INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS columns_list FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = 'car_market_concurrency' AND TABLE_NAME = 'offers' AND NON_UNIQUE = 0 GROUP BY INDEX_NAME")->fetchAll(PDO::FETCH_KEY_PAIR);
-        self::check(in_array('car_id,bidder_id', $indexes, true), 'Missing unique offer constraint.');
-        $references = $pdo->query("SELECT COLUMN_NAME, REFERENCED_TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = 'car_market_concurrency' AND TABLE_NAME = 'offers' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchAll(PDO::FETCH_KEY_PAIR);
-        self::check(($references['car_id'] ?? null) === 'cars' && ($references['bidder_id'] ?? null) === 'users', 'Missing offer foreign keys.');
+        self::check(($indexes['offers_car_bidder_slot_unique'] ?? null) === 'car_id,bidder_id,offer_uniqueness_slot', 'Missing unique offer constraint.');
+        $slot = $pdo->query("SELECT DATA_TYPE, IS_NULLABLE, EXTRA, GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = 'car_market_concurrency' AND TABLE_NAME = 'offers' AND COLUMN_NAME = 'offer_uniqueness_slot'")->fetch(PDO::FETCH_ASSOC);
+        self::check(is_array($slot), 'Missing offer uniqueness slot.');
+        $expression = strtolower((string) preg_replace('/[\\s`()]/', '', (string) $slot['GENERATION_EXPRESSION']));
+        self::check(strtolower((string) $slot['DATA_TYPE']) === 'int' && $slot['IS_NULLABLE'] === 'YES'
+            && str_contains(strtolower((string) $slot['EXTRA']), 'virtual generated')
+            && $expression === 'casewheninvalidated_atisnullthen1elsenullend', 'Unexpected offer uniqueness slot.');
+        $invalidation = $pdo->query("SELECT DATA_TYPE, IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = 'car_market_concurrency' AND TABLE_NAME = 'offers' AND COLUMN_NAME = 'invalidated_at'")->fetch(PDO::FETCH_ASSOC);
+        self::check(is_array($invalidation) && strtolower((string) $invalidation['DATA_TYPE']) === 'timestamp' && $invalidation['IS_NULLABLE'] === 'YES', 'Unexpected offer invalidation timestamp.');
+        $references = $pdo->query("SELECT COLUMN_NAME, CONCAT(REFERENCED_TABLE_NAME, '.', REFERENCED_COLUMN_NAME) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = 'car_market_concurrency' AND TABLE_NAME = 'offers' AND REFERENCED_TABLE_NAME IS NOT NULL")->fetchAll(PDO::FETCH_KEY_PAIR);
+        self::check(($references['car_id'] ?? null) === 'cars.id' && ($references['bidder_id'] ?? null) === 'users.id', 'Missing offer foreign keys.');
+
     }
 
     private static function check(bool $condition, string $message): void

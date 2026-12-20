@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\ConcurrencyTestCase;
 use Tests\TestCase;
@@ -15,11 +16,35 @@ use Tests\TestCase;
 |
 */
 
-pest()->extend(TestCase::class)
-    ->use(RefreshDatabase::class)
-    ->in('Feature');
+pest()->extend(TestCase::class)->in('Feature');
+
+// Image durability tests require real commits rather than the test transaction.
+$committedFiles = [
+    realpath(__DIR__.'/Feature/Car/SellerCarImageTest.php'),
+    realpath(__DIR__.'/Feature/Car/ImageLedgerTest.php'),
+    realpath(__DIR__.'/Feature/Car/ImageLedgerProcessTest.php'),
+    realpath(__DIR__.'/Feature/Car/AdministratorSellerBoundaryTest.php'),
+];
+$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__.'/Feature'));
+$transactionalFiles = [];
+foreach ($files as $file) {
+    if ($file->isFile() && $file->getExtension() === 'php' && ! in_array($file->getRealPath(), $committedFiles, true)) {
+        $transactionalFiles[] = $file->getRealPath();
+    }
+}
+pest()->use(RefreshDatabase::class)->in(...$transactionalFiles);
 
 pest()->extend(ConcurrencyTestCase::class)->in('Concurrency');
+
+function provisionImageTestLock(FilesystemAdapter $disk): void
+{
+    $handle = fopen($disk->path('.car-image-maintenance.lock'), 'x');
+    if ($handle === false || ($stat = fstat($handle)) === false) {
+        throw new RuntimeException('Cannot provision disposable image lock.');
+    }
+    fwrite($handle, $stat['dev'].':'.$stat['ino']."\n");
+    fclose($handle);
+}
 
 /*
 |--------------------------------------------------------------------------

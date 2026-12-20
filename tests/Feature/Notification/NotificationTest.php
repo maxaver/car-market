@@ -225,7 +225,7 @@ test('sellers receive a notification when someone makes an offer on their car', 
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -248,7 +248,7 @@ test('bidders do not receive notifications about their own offers', function () 
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -267,7 +267,7 @@ test('offer notifications contain the correct offer details', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 

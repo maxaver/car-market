@@ -355,15 +355,15 @@ test('unverified users cannot create cars', function () {
 test('guests can filter cars by a price range', function () {
     $seller = User::factory()->create();
 
-    Car::factory()->for($seller, 'owner')->create([
+    Car::factory()->approved()->for($seller, 'owner')->create([
         'price' => 15000,
     ]);
 
-    $matchingCar = Car::factory()->for($seller, 'owner')->create([
+    $matchingCar = Car::factory()->approved()->for($seller, 'owner')->create([
         'price' => 30000,
     ]);
 
-    Car::factory()->for($seller, 'owner')->create([
+    Car::factory()->approved()->for($seller, 'owner')->create([
         'price' => 50000,
     ]);
 
@@ -382,7 +382,7 @@ test('guests can filter cars by a price range', function () {
 test('public listings normalize optional price bounds', function (array $query, ?int $min, ?int $max, array $expectedPrices) {
     $seller = User::factory()->create();
     $cars = collect([0, 100, 200, 4294967295])->mapWithKeys(fn (int $price) => [
-        $price => Car::factory()->for($seller, 'owner')->create(['price' => $price, 'created_at' => '2026-01-01 00:00:00']),
+        $price => Car::factory()->approved()->for($seller, 'owner')->create(['price' => $price, 'created_at' => '2026-01-01 00:00:00']),
     ]);
     $expectedIds = array_map(fn (int $price) => $cars[$price]->id, $expectedPrices);
 
@@ -416,11 +416,11 @@ test('public listings normalize optional price bounds', function (array $query, 
 test('guests cannot see deleted cars in public listings', function () {
     $seller = User::factory()->create();
 
-    $activeCar = Car::factory()
+    $activeCar = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($seller, 'owner')
         ->create()
         ->delete();
@@ -437,7 +437,7 @@ test('guests cannot see deleted cars in public listings', function () {
 test('guests cannot view deleted cars directly', function () {
     $seller = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -450,7 +450,7 @@ test('guests cannot view deleted cars directly', function () {
 test('visitors cannot view sold cars', function () {
     $seller = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create([
             'sold_at' => now(),
@@ -463,7 +463,7 @@ test('visitors cannot view sold cars', function () {
 test('car listings are paginated with 10 cars per page', function () {
     $seller = User::factory()->create();
 
-    Car::factory()
+    Car::factory()->approved()
         ->count(15)
         ->for($seller, 'owner')
         ->create();
@@ -491,13 +491,13 @@ test('public listings break timestamp ties across pages and retain price filters
     $seller = User::factory()->create();
     $filters = ['priceFrom' => 20000];
 
-    $matchingCars = Car::factory()
+    $matchingCars = Car::factory()->approved()
         ->count(15)
         ->for($seller, 'owner')
         ->create(['price' => 30000, 'created_at' => '2026-01-01 00:00:00']);
     $expectedIds = array_reverse($matchingCars->modelKeys());
 
-    Car::factory()
+    Car::factory()->approved()
         ->count(5)
         ->for($seller, 'owner')
         ->create(['price' => 10000]);
@@ -546,7 +546,7 @@ test('guests can view the car listings', function () {
 test('guests can see cars in the listings', function () {
     $user = User::factory()->create();
 
-    Car::factory()
+    Car::factory()->approved()
         ->count(3)
         ->for($user, 'owner')
         ->create();
@@ -562,11 +562,11 @@ test('guests can see cars in the listings', function () {
 test('guests cannot see sold cars in the listings', function () {
     $user = User::factory()->create();
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create();
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create([
             'sold_at' => now(),
@@ -583,15 +583,15 @@ test('guests cannot see sold cars in the listings', function () {
 test('guests can filter cars by minimum price', function () {
     $user = User::factory()->create();
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['price' => 10000]);
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['price' => 20000]);
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['price' => 30000]);
 
@@ -606,15 +606,15 @@ test('guests can filter cars by minimum price', function () {
 test('guests can filter cars by maximum price', function () {
     $user = User::factory()->create();
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['price' => 10000]);
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['price' => 20000]);
 
-    Car::factory()
+    Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['price' => 30000]);
 
@@ -629,15 +629,15 @@ test('guests can filter cars by maximum price', function () {
 test('cars are displayed from newest to oldest', function () {
     $user = User::factory()->create();
 
-    $oldestCar = Car::factory()
+    $oldestCar = Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['created_at' => now()->subDays(3)]);
 
-    $newestCar = Car::factory()
+    $newestCar = Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['created_at' => now()]);
 
-    $middleCar = Car::factory()
+    $middleCar = Car::factory()->approved()
         ->for($user, 'owner')
         ->create(['created_at' => now()->subDays(1)]);
 
@@ -655,7 +655,7 @@ test('cars are displayed from newest to oldest', function () {
 test('guests can view an individual car', function () {
     $user = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($user, 'owner')
         ->create();
 
@@ -671,7 +671,7 @@ test('guests can view an individual car', function () {
 test('guests can see a car and its images', function () {
     $user = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($user, 'owner')
         ->create();
 

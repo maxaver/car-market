@@ -64,9 +64,22 @@
                             class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2"
                         >
                             <span
-                                v-if="!car.sold_at && !car.deleted_at"
+                                v-if="
+                                    !car.sold_at &&
+                                    !car.deleted_at &&
+                                    car.moderation_status === 'approved'
+                                "
                                 class="rounded-md bg-green-100 px-2 py-1 text-sm font-medium text-green-900"
                                 >Active</span
+                            >
+                            <span
+                                v-if="
+                                    !car.sold_at &&
+                                    !car.deleted_at &&
+                                    car.moderation_status !== 'approved'
+                                "
+                                class="rounded-md bg-slate-100 px-2 py-1 text-sm font-medium capitalize"
+                                >{{ car.moderation_status }}</span
                             >
                             <span
                                 v-if="car.sold_at"
@@ -83,10 +96,13 @@
                                 class="text-xl font-bold break-all"
                             />
                             <span class="text-sm"
-                                >{{ car.offers_count }}
+                                >{{ car.actionable_offers_count }}
                                 {{
-                                    car.offers_count === 1 ? 'offer' : 'offers'
-                                }}</span
+                                    car.actionable_offers_count === 1
+                                        ? 'actionable offer'
+                                        : 'actionable offers'
+                                }}; {{ car.suspended_offers_count }} suspended;
+                                {{ car.offers_count }} total</span
                             >
                             <span class="text-sm"
                                 >{{ car.images_count }}
@@ -110,7 +126,11 @@
                             }}</Link
                         >
                         <a
-                            v-if="!car.sold_at && !car.deleted_at"
+                            v-if="
+                                !car.sold_at &&
+                                !car.deleted_at &&
+                                car.moderation_status === 'approved'
+                            "
                             :href="route('car.show', { car: car.id })"
                             target="_blank"
                             rel="noopener"
@@ -144,7 +164,7 @@
                             Delete
                         </button>
                         <button
-                            v-else
+                            v-else-if="car.deletion_origin === 'seller'"
                             type="button"
                             :disabled="restoring"
                             :aria-label="`Restore ${name(car)}`"

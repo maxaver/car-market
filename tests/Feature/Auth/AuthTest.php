@@ -8,7 +8,7 @@ test('authenticated users cannot view deleted cars directly', function () {
     $seller = User::factory()->create();
     $viewer = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -23,7 +23,7 @@ test('authenticated users can view cars without making an offer', function () {
     $seller = User::factory()->create();
     $viewer = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -41,7 +41,7 @@ test('authenticated users cannot view sold cars', function () {
     $seller = User::factory()->create();
     $viewer = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create([
             'sold_at' => now(),
@@ -56,7 +56,7 @@ test('authenticated users can view cars with images', function () {
     $seller = User::factory()->create();
     $viewer = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -80,7 +80,7 @@ test('authenticated users cannot see another users offer when multiple offers ex
     $viewer = User::factory()->create();
     $otherBidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -102,7 +102,7 @@ test('authenticated users can see their own offer on a car', function () {
     $owner = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($owner, 'owner')
         ->create();
 
@@ -127,7 +127,7 @@ test('authenticated users cannot see another users offer on a car', function () 
     $bidder = User::factory()->create();
     $anotherUser = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($owner, 'owner')
         ->create();
 

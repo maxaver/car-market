@@ -36,6 +36,7 @@
 import { computed } from 'vue';
 import Price from '@/components/Price.vue';
 import { formatPrice } from '@/composables/formatPrice.js';
+import { offerStatusLabel } from '@/lib/offerPresentation.js';
 const props = defineProps({
     offer: Object,
     carPrice: [Number, String],
@@ -51,11 +52,7 @@ const differenceText = computed(() =>
         : `${formatPrice(Math.abs(difference.value))} ${difference.value < 0 ? 'below' : 'above'} asking`,
 );
 const status = computed(() =>
-    props.offer.rejected_at
-        ? 'Rejected'
-        : props.offer.accepted_at
-          ? 'Accepted'
-          : 'Pending',
+    offerStatusLabel(props.offer.presentation_status),
 );
 const madeOn = computed(() =>
     new Date(props.offer.created_at).toLocaleDateString('en-CA', {

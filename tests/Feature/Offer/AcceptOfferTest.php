@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Event;
 
 beforeEach(function () {
     $this->seller = User::factory()->create();
-    $this->car = Car::factory()->for($this->seller, 'owner')->create();
+    $this->car = Car::factory()->approved()->for($this->seller, 'owner')->create();
     $this->offer = $this->car->offers()->create([
         'bidder_id' => User::factory()->create()->id,
         'amount' => 25000,

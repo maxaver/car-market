@@ -79,12 +79,29 @@ def run_tests(args, lock_fd):
     response = responses.get(result.returncode)
     require(response is not None, f"Docker test failed (exit {result.returncode}). Diagnostics suppressed.")
     pattern = re.escape(response)
+    if result.returncode == 0:
+        pattern += rb"(?:COUNTS ([1-9][0-9]{0,5}) ([1-9][0-9]{0,8})\n)?"
+        pattern += rb"(?:PLAN (?:CATALOGUE|CATALOGUE_PRICE|SELLER_COUNTS|OFFER_LOOKUP|OFFER_OUTSTANDING|OFFER_ACCEPT|IMAGE_REFERENCE) (?:ALL|index|range|ref|eq_ref|const|system|index_merge|unique_subquery|index_subquery|fulltext|NONE) (?:NONE|PRIMARY|cars_[A-Za-z0-9_]+|offers_[A-Za-z0-9_]+|car_images_[A-Za-z0-9_]+) [0-9]{1,9} [01]\n){0,32}"
     if result.returncode != 0:
         pattern += rb"(?:FIXTURE (concurrency:row-lock:[0-9a-f]{32}) ([0-9a-f]{32})\n)?"
+        pattern += rb"(?:ORIGIN (?:PHPUNIT|POSTPROCESS|ORCHESTRATION|TIMEOUT) (?:NONE|[0-9]{1,3})\n)?"
+        pattern += rb"(?:LINT RACE (?:OK|DUPLICATE_IMPORT|OTHER_ERROR|PROBE_ERROR) (?:NONE|[0-9]{1,3})\n)?"
+        pattern += rb"(?:DIAG (?:RACE|SCHEMA|PLAN|OTHER) (?:START|READY|COMMITTED|KILLED|DONE|NONE)\n)?"
+        pattern += rb"(?:SIGNAL (?:PHP_FATAL|PHP_PARSE|PHP_ERROR|PHP_WARNING|TEST_FAIL|TEST_ERROR|TEST_SUMMARY|BOOTSTRAP|OVERFLOW)\n){0,9}"
     match = re.fullmatch(pattern, result.stdout)
     require(match is not None, "Unexpected concurrency test response. Diagnostics suppressed.")
     if result.returncode != 0 and match[1] is not None:
         print(f"Fixture may remain: key {match[1].decode('ascii')}, owner {match[2].decode('ascii')}.")
+    if result.returncode == 0 and match[1] is not None:
+        print(f"MariaDB tests: {match[1].decode('ascii')}; assertions: {match[2].decode('ascii')}.")
+    if result.returncode == 0:
+        for line in result.stdout.splitlines():
+            if line.startswith(b"PLAN "):
+                print(line.decode("ascii"))
+    else:
+        for line in result.stdout.splitlines():
+            if line.startswith((b"ORIGIN ", b"LINT ", b"DIAG ", b"SIGNAL ")):
+                print(line.decode("ascii"))
     if result.returncode in (11, 12):
         reason = "exceeded the suite deadline" if result.returncode == 11 else "was interrupted"
         raise Refusal(f"Concurrency test {reason}. Follow the interrupted operation runbook.")

@@ -139,7 +139,7 @@ test('sellers cannot view another sellers deleted cars directly', function () {
 
     $this->actingAs($seller)
         ->get(route('seller.car.show', $car))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('sellers cannot view another sellers sold cars', function () {
@@ -154,7 +154,7 @@ test('sellers cannot view another sellers sold cars', function () {
 
     $this->actingAs($seller)
         ->get(route('seller.car.show', $car))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('sellers can view their own sold cars', function () {
@@ -471,6 +471,7 @@ test('sellers can restore their own deleted cars', function () {
         ->create([
             'deleted_at' => now(),
         ]);
+    $car->forceFill(['deletion_origin' => 'seller'])->save();
 
     $this->actingAs($seller)
         ->put(route('seller.car.restore', $car))
@@ -526,7 +527,7 @@ test('sellers cannot view another sellers cars', function () {
 
     $this->actingAs($seller)
         ->get(route('seller.car.show', $car))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('sellers can see offers and bidders on their own cars', function () {
@@ -604,7 +605,7 @@ test('sellers can accept offers on their own cars', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
