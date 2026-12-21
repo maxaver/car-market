@@ -40,7 +40,7 @@ class SellerCarController extends Controller
         );
 
         return redirect()->route('seller.car.index')
-            ->with('success', 'Car was added!');
+            ->with('success', 'Vehicle submitted successfully. Your vehicle listing is pending administrator review and will become publicly visible only after approval.');
     }
 
     public function edit(Car $car): Response

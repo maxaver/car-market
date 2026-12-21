@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ModerationStatus;
 use App\Models\Car;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -199,11 +200,13 @@ test('sellers can create a car', function () {
 
     $this->actingAs($seller)
         ->post(route('seller.car.store'), $carData)
-        ->assertRedirect(route('seller.car.index'));
+        ->assertRedirect(route('seller.car.index'))
+        ->assertSessionHas('success', 'Vehicle submitted successfully. Your vehicle listing is pending administrator review and will become publicly visible only after approval.');
 
     $this->assertDatabaseHas('cars', [
         ...$carData,
         'by_user_id' => $seller->id,
+        'moderation_status' => ModerationStatus::Pending->value,
     ]);
 });
 
@@ -218,7 +221,8 @@ test('car creation requires all fields', function () {
             'model',
             'type',
             'price',
-        ]);
+        ])
+        ->assertSessionMissing('success');
 
     $this->assertDatabaseCount('cars', 0);
 });

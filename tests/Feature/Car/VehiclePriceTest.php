@@ -35,7 +35,7 @@ test('cars can be created with supported prices', function (int|string $price) {
     $this->post(route('seller.car.store'), [...$this->carData, 'price' => $price])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('seller.car.index'))
-        ->assertSessionHas('success', 'Car was added!');
+        ->assertSessionHas('success', 'Vehicle submitted successfully. Your vehicle listing is pending administrator review and will become publicly visible only after approval.');
 
     $this->assertDatabaseHas('cars', [
         ...$this->carData,
