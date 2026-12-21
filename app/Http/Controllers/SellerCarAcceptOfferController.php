@@ -19,8 +19,8 @@ class SellerCarAcceptOfferController extends Controller
 
             $selectedOffer = $car->offers()->lockForUpdate()->findOrFail($offer->id);
 
-            abort_if($car->sold_at !== null, 409);
-            abort_if($selectedOffer->accepted_at !== null || $selectedOffer->rejected_at !== null, 409);
+            abort_unless($car->isPubliclyVisible(), 409);
+            abort_if($selectedOffer->accepted_at !== null || $selectedOffer->rejected_at !== null || $selectedOffer->invalidated_at !== null, 409);
 
             $now = now();
 
@@ -30,8 +30,11 @@ class SellerCarAcceptOfferController extends Controller
             $car->save();
 
             $car->offers()->except($selectedOffer)
-                ->whereNull('accepted_at')
-                ->whereNull('rejected_at')
+                ->outstanding()
+                ->lockForUpdate()->get();
+
+            $car->offers()->except($selectedOffer)
+                ->outstanding()
                 ->update(['rejected_at' => $now]);
         });
 

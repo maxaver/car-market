@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ModerationStatus;
 use App\Models\Car;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -139,7 +140,7 @@ test('sellers cannot view another sellers deleted cars directly', function () {
 
     $this->actingAs($seller)
         ->get(route('seller.car.show', $car))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('sellers cannot view another sellers sold cars', function () {
@@ -154,7 +155,7 @@ test('sellers cannot view another sellers sold cars', function () {
 
     $this->actingAs($seller)
         ->get(route('seller.car.show', $car))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('sellers can view their own sold cars', function () {
@@ -199,11 +200,13 @@ test('sellers can create a car', function () {
 
     $this->actingAs($seller)
         ->post(route('seller.car.store'), $carData)
-        ->assertRedirect(route('seller.car.index'));
+        ->assertRedirect(route('seller.car.index'))
+        ->assertSessionHas('success', 'Vehicle submitted successfully. Your vehicle listing is pending administrator review and will become publicly visible only after approval.');
 
     $this->assertDatabaseHas('cars', [
         ...$carData,
         'by_user_id' => $seller->id,
+        'moderation_status' => ModerationStatus::Pending->value,
     ]);
 });
 
@@ -218,7 +221,8 @@ test('car creation requires all fields', function () {
             'model',
             'type',
             'price',
-        ]);
+        ])
+        ->assertSessionMissing('success');
 
     $this->assertDatabaseCount('cars', 0);
 });
@@ -471,6 +475,7 @@ test('sellers can restore their own deleted cars', function () {
         ->create([
             'deleted_at' => now(),
         ]);
+    $car->forceFill(['deletion_origin' => 'seller'])->save();
 
     $this->actingAs($seller)
         ->put(route('seller.car.restore', $car))
@@ -526,7 +531,7 @@ test('sellers cannot view another sellers cars', function () {
 
     $this->actingAs($seller)
         ->get(route('seller.car.show', $car))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 test('sellers can see offers and bidders on their own cars', function () {
@@ -604,7 +609,7 @@ test('sellers can accept offers on their own cars', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 

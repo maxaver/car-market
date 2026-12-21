@@ -9,7 +9,13 @@
         <h1 class="mt-6 text-3xl font-bold tracking-tight">
             Manage vehicle photos
         </h1>
-        <p class="mt-2">Add and remove photos for your vehicle listing.</p>
+        <p class="mt-2">
+            {{
+                car.sold_at
+                    ? 'Photos for sold vehicles are read-only.'
+                    : 'Add and remove photos for your vehicle listing.'
+            }}
+        </p>
         <div class="mt-5 flex flex-wrap items-center gap-3">
             <p class="min-w-0 text-lg font-semibold break-words">
                 {{ vehicleName }}
@@ -22,6 +28,7 @@
         </div>
 
         <section
+            v-if="!car.sold_at"
             aria-labelledby="upload-heading"
             class="mt-6 rounded-xl border border-border bg-surface p-4 sm:p-6"
         >
@@ -211,8 +218,10 @@
                 Existing photos ({{ car.images.length }})
             </h2>
             <p class="mt-2 text-sm">
-                Your earliest uploaded photo is used in listing cards. If you
-                delete it, the next remaining photo is used.
+                Your earliest uploaded photo is used in listing cards.
+                <span v-if="!car.sold_at"
+                    >If you delete it, the next remaining photo is used.</span
+                >
             </p>
             <ul
                 v-if="car.images.length"
@@ -228,6 +237,7 @@
                         :alt="`${vehicleName}, photo ${index + 1}`"
                     />
                     <button
+                        v-if="!car.sold_at"
                         type="button"
                         class="mt-3 min-h-11 rounded-md border border-red-700 px-4 font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
                         :disabled="busy"

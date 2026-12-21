@@ -63,11 +63,27 @@ class TestRunnerResults(unittest.TestCase):
         self.assertIn("b" * 32, self.output.getvalue())
         self.assertNotIn("untrusted stderr", self.output.getvalue())
 
+    def test_validated_numeric_counts_and_query_plan_are_reported(self):
+        self.result(0, b"CONCURRENCY_TEST_PASSED\nCOUNTS 21 300\nPLAN CATALOGUE ALL NONE 600 1\n")
+        self.assertEqual(lifecycle("test", -1), 0)
+        self.assertIn("MariaDB tests: 21; assertions: 300.", self.output.getvalue())
+        self.assertIn("PLAN CATALOGUE ALL NONE 600 1", self.output.getvalue())
+
+    def test_only_fixed_failure_diagnostic_is_reported(self):
+        self.result(10, b"CONCURRENCY_TEST_FAILED\nORIGIN PHPUNIT 255\nLINT RACE DUPLICATE_IMPORT 255\nDIAG RACE COMMITTED\n")
+        self.assertEqual(lifecycle("test", -1), 10)
+        self.assertIn("DIAG RACE COMMITTED", self.output.getvalue())
+        self.assertIn("ORIGIN PHPUNIT 255", self.output.getvalue())
+        self.assertIn("LINT RACE DUPLICATE_IMPORT 255", self.output.getvalue())
+
     def test_unsafe_output_cannot_be_reported_as_fixture_or_success(self):
         for status, output in (
             (0, b"CONCURRENCY_TEST_FAILED\n"),
             (0, b"CONCURRENCY_TEST_PASSED\nuntrusted stdout\n"),
+            (0, b"CONCURRENCY_TEST_PASSED\nCOUNTS 21 300\nPLAN CATALOGUE ALL secret 600 1\n"),
             (10, b"CONCURRENCY_TEST_FAILED\nFIXTURE untrusted stdout\n"),
+            (10, b"CONCURRENCY_TEST_FAILED\nDIAG RACE secret\n"),
+            (10, b"CONCURRENCY_TEST_FAILED\nLINT RACE secret 255\n"),
         ):
             with self.subTest(status=status, output=output):
                 self.marker.reset_mock()

@@ -12,6 +12,40 @@ class Offer extends Model
 {
     protected $fillable = ['amount', 'accepted_at', 'rejected_at', 'bidder_id'];
 
+    protected $hidden = ['offer_uniqueness_slot'];
+
+    protected function casts(): array
+    {
+        return ['invalidated_at' => 'datetime'];
+    }
+
+    /**
+     * @param  Builder<Offer>  $query
+     * @return Builder<Offer>
+     */
+    public function scopeNonInvalidated(Builder $query): Builder
+    {
+        return $query->whereNull('invalidated_at');
+    }
+
+    /**
+     * @param  Builder<Offer>  $query
+     * @return Builder<Offer>
+     */
+    public function scopeOutstanding(Builder $query): Builder
+    {
+        return $query->whereNull('accepted_at')->whereNull('rejected_at')->whereNull('invalidated_at');
+    }
+
+    /**
+     * @param  Builder<Offer>  $query
+     * @return Builder<Offer>
+     */
+    public function scopeInvalidated(Builder $query): Builder
+    {
+        return $query->whereNotNull('invalidated_at');
+    }
+
     /**
      * @return BelongsTo<Car, $this>
      */

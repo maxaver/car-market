@@ -12,7 +12,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function () {
     $this->disk = Storage::fake('public');
     $this->owner = User::factory()->create();
-    $this->car = Car::factory()->for($this->owner, 'owner')->create();
+    $this->car = Car::factory()->approved()->for($this->owner, 'owner')->create();
     $this->image = $this->car->images()->create(['filename' => 'images/car.png']);
     $this->disk->putFileAs('images', UploadedFile::fake()->image('car.png'), 'car.png');
     $this->url = $this->image->src;
@@ -96,7 +96,7 @@ test('restricted image responses match a missing image for an unverified owner o
         'sold_at' => $sold ? now() : null,
         'deleted_at' => $sold ? null : now(),
     ])->save();
-    $viewer = $owner ? $this->owner : User::factory()->create(['is_admin' => true]);
+    $viewer = $owner ? $this->owner : User::factory()->create();
     if ($owner) {
         $viewer->forceFill(['email_verified_at' => null])->save();
     }
@@ -113,7 +113,7 @@ test('restricted image responses match a missing image for an unverified owner o
     ->with(['unverified owner' => true, 'verified non-owner' => false]);
 
 test('restoring a listing makes the same image URL public only if the car is unsold', function (bool $sold) {
-    $this->car->forceFill(['sold_at' => $sold ? now() : null])->save();
+    $this->car->forceFill(['sold_at' => $sold ? now() : null, 'deletion_origin' => 'seller'])->save();
     $this->car->delete();
     $this->get($this->url)->assertNotFound();
 
@@ -121,7 +121,13 @@ test('restoring a listing makes the same image URL public only if the car is uns
         ->put(route('seller.car.restore', $this->car))
         ->assertRedirect();
 
-    $this->actingAsGuest()->get($this->url)->assertStatus($sold ? 404 : 200);
+    $this->actingAsGuest()->get($this->url)->assertNotFound();
+    if (! $sold) {
+        $admin = User::factory()->create()->forceFill(['is_admin' => true]);
+        $admin->save();
+        $this->actingAs($admin)->put(route('admin.car.approve', $this->car), ['revision' => $this->car->fresh()->moderation_revision])->assertRedirect();
+        $this->actingAsGuest()->get($this->url)->assertOk();
+    }
 })->with(['unsold' => false, 'sold' => true]);
 
 test('an image whose parent car is missing returns 404', function () {
@@ -166,7 +172,7 @@ test('only the verified owner can open the deleted car gallery', function () {
     $gallery = route('seller.car.show', $this->car);
 
     $this->get($gallery)->assertRedirect(route('login'));
-    $this->actingAs(User::factory()->create())->get($gallery)->assertForbidden();
+    $this->actingAs(User::factory()->create())->get($gallery)->assertNotFound();
 
     $this->owner->forceFill(['email_verified_at' => null])->save();
     $this->actingAs($this->owner)->get($gallery)->assertRedirect(route('verification.notice'));

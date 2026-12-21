@@ -22,10 +22,10 @@ class CarOfferController extends Controller
         DB::transaction(function () use ($car, $request): void {
             $car = Car::query()->lockForUpdate()->findOrFail($car->id);
 
-            abort_unless($car->sold_at === null, 404);
+            abort_unless($car->isPubliclyVisible(), 404);
             abort_unless($car->by_user_id !== $request->user()->id, 403);
             abort_if(
-                $car->offers()->where('bidder_id', $request->user()->id)->exists(),
+                $car->offers()->where('bidder_id', $request->user()->id)->nonInvalidated()->exists(),
                 403
             );
 
@@ -40,8 +40,8 @@ class CarOfferController extends Controller
             try {
                 $car->offers()->save($offer);
             } catch (UniqueConstraintViolationException $exception) {
-                if ($exception->index === 'offers_car_id_bidder_id_unique'
-                    || $exception->columns === ['car_id', 'bidder_id']) {
+                if ($exception->index === 'offers_car_bidder_slot_unique'
+                    || $exception->columns === ['car_id', 'bidder_id', 'offer_uniqueness_slot']) {
                     abort(403);
                 }
 

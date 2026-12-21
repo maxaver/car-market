@@ -21,7 +21,7 @@ beforeEach(function () {
     $this->mailTransport = Mail::mailer()->getSymfonyTransport();
     $this->seller = User::factory()->create();
     $this->bidder = User::factory()->create();
-    $this->car = Car::factory()->for($this->seller, 'owner')->create();
+    $this->car = Car::factory()->approved()->for($this->seller, 'owner')->create();
     $this->actingAs($this->bidder);
 });
 
@@ -183,7 +183,7 @@ test('the database rejects duplicate car and bidder pairs', function () {
 test('only offer pair unique violations are converted to forbidden responses', function (bool $offerPair) {
     $exception = (new UniqueConstraintViolationException(
         DB::getDefaultConnection(), 'insert into offers', [], new PDOException('Unique violation')
-    ))->setIndex($offerPair ? 'offers_car_id_bidder_id_unique' : 'unrelated_unique');
+    ))->setIndex($offerPair ? 'offers_car_bidder_slot_unique' : 'unrelated_unique');
 
     $event = 'eloquent.creating: '.Offer::class;
     Event::listen($event, function () use ($exception) {
@@ -235,4 +235,21 @@ test('the uniqueness migration refuses existing duplicates without modifying off
         DB::setDefaultConnection($originalConnection);
         DB::purge('offer_migration_test');
     }
+});
+
+test('the SQLite replacement unique columns are converted to a duplicate response', function () {
+    $exception = (new UniqueConstraintViolationException(
+        DB::getDefaultConnection(), 'insert into offers', [], new PDOException('Unique violation')
+    ))->setColumns(['car_id', 'bidder_id', 'offer_uniqueness_slot']);
+    $event = 'eloquent.creating: '.Offer::class;
+    Event::listen($event, function () use ($exception) {
+        throw $exception;
+    });
+    try {
+        $this->post(route('car.offer.store', $this->car), ['amount' => 25000])->assertForbidden();
+    } finally {
+        Event::forget($event);
+    }
+    expect($this->car->offers()->count())->toBe(0);
+    $this->assertDatabaseCount('notifications', 0);
 });

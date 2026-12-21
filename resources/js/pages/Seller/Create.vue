@@ -13,7 +13,11 @@
             novalidate
             @submit.prevent="submit"
         >
-            <VehicleForm ref="vehicleForm" :form="form" />
+            <VehicleForm
+                ref="vehicleForm"
+                :form="form"
+                :vehicle-types="vehicleTypes"
+            />
             <p class="mt-6 rounded-lg bg-canvas p-4 text-sm">
                 You can add photos after creating your listing from your
                 vehicles dashboard.
@@ -43,6 +47,7 @@ import { nextTick, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import VehicleForm from './Components/VehicleForm.vue';
+defineProps({ vehicleTypes: { type: Array, required: true } });
 const form = useForm({ year: '', brand: '', model: '', type: '', price: '' });
 const vehicleForm = ref(null);
 let hasErrors = false;

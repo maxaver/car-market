@@ -22,10 +22,10 @@ class CarImageController extends Controller
             return response('', 404, $headers);
         }
 
-        if ($car->sold_at !== null || $car->trashed()) {
+        if (! $car->isPubliclyVisible()) {
             $user = $request->user();
 
-            if (! $user instanceof User || $user->id !== $car->by_user_id || ! $user->hasVerifiedEmail()) {
+            if (! $user instanceof User || ! $user->hasVerifiedEmail() || ($user->id !== $car->by_user_id && ! $user->is_admin)) {
                 return response('', 404, $headers);
             }
         }

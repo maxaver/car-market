@@ -36,6 +36,20 @@
                     >
                     <template v-if="user">
                         <Link
+                            v-if="user.is_admin && user.email_verified_at"
+                            :href="route('admin.cars.index')"
+                            :aria-current="
+                                isCurrent('admin.cars.*') ? 'page' : undefined
+                            "
+                            class="rounded-md px-3 py-3 text-sm font-semibold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            :class="
+                                isCurrent('admin.cars.*')
+                                    ? 'text-primary underline underline-offset-4'
+                                    : 'text-foreground'
+                            "
+                            >Moderation</Link
+                        >
+                        <Link
                             :href="route('seller.car.create')"
                             :class="
                                 isCurrent('seller.car.create')
@@ -193,6 +207,20 @@
                         >Cars For Sale</Link
                     >
                     <template v-if="user">
+                        <Link
+                            v-if="user.is_admin && user.email_verified_at"
+                            :href="route('admin.cars.index')"
+                            :aria-current="
+                                isCurrent('admin.cars.*') ? 'page' : undefined
+                            "
+                            class="rounded-md px-3 py-3 text-sm font-semibold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            :class="
+                                isCurrent('admin.cars.*')
+                                    ? 'text-primary underline underline-offset-4'
+                                    : 'text-foreground'
+                            "
+                            >Moderation</Link
+                        >
                         <Link
                             :href="route('seller.car.create')"
                             :class="

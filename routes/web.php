@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdminCarModerationController;
+use App\Http\Controllers\AdminCarPageController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CarController;
 use App\Http\Controllers\CarImageController;
@@ -71,6 +73,16 @@ Route::post('/email/verification-notification', function (Request $request) {
 Route::get('login', [AuthController::class, 'create'])->middleware('guest')->name('login');
 Route::post('login', [AuthController::class, 'store'])->name('login.store');
 Route::delete('logout', [AuthController::class, 'destroy'])->name('logout');
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified', 'admin'])->group(function () {
+    Route::get('cars', [AdminCarPageController::class, 'index'])->name('cars.index');
+    Route::get('cars/{car}', [AdminCarPageController::class, 'show'])->whereNumber('car')->name('cars.show');
+    Route::get('car/{car}', [AdminCarModerationController::class, 'show'])->whereNumber('car')->name('car.show');
+    Route::put('car/{car}/approve', [AdminCarModerationController::class, 'approve'])->withTrashed()->name('car.approve');
+    Route::put('car/{car}/reject', [AdminCarModerationController::class, 'reject'])->withTrashed()->name('car.reject');
+    Route::delete('car/{car}', [AdminCarModerationController::class, 'destroy'])->withTrashed()->name('car.destroy');
+    Route::put('car/{car}/restore', [AdminCarModerationController::class, 'restore'])->withTrashed()->name('car.restore');
+});
 
 Route::prefix('seller')
     ->name('seller.')

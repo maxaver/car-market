@@ -7,16 +7,16 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 it('serializes only the earliest remaining image belonging to each displayed car', function () {
     $seller = User::factory()->create();
-    $withoutImage = Car::factory()->for($seller, 'owner')->create();
-    $oneImage = Car::factory()->for($seller, 'owner')->create();
+    $withoutImage = Car::factory()->approved()->for($seller, 'owner')->create();
+    $oneImage = Car::factory()->approved()->for($seller, 'owner')->create();
     $single = $oneImage->images()->create(['filename' => 'single.jpg']);
-    $multiple = Car::factory()->for($seller, 'owner')->create();
+    $multiple = Car::factory()->approved()->for($seller, 'owner')->create();
     $removed = $multiple->images()->create(['filename' => 'removed.jpg']);
     $first = $multiple->images()->create(['filename' => 'first.jpg']);
     $multiple->images()->create(['filename' => 'later.jpg']);
     $removed->delete();
-    Car::factory()->for($seller, 'owner')->create(['sold_at' => now()])->images()->create(['filename' => 'sold.jpg']);
-    $deleted = Car::factory()->for($seller, 'owner')->create();
+    Car::factory()->approved()->for($seller, 'owner')->create(['sold_at' => now()])->images()->create(['filename' => 'sold.jpg']);
+    $deleted = Car::factory()->approved()->for($seller, 'owner')->create();
     $deleted->images()->create(['filename' => 'deleted.jpg']);
     $deleted->delete();
 
@@ -35,7 +35,7 @@ it('serializes only the earliest remaining image belonging to each displayed car
 
 it('uses one bounded image query for a page of cars', function () {
     $seller = User::factory()->create();
-    $cars = Car::factory()->count(10)->for($seller, 'owner')->create();
+    $cars = Car::factory()->approved()->count(10)->for($seller, 'owner')->create();
     foreach ($cars as $car) {
         $car->images()->createMany([['filename' => 'first.jpg'], ['filename' => 'second.jpg']]);
     }
@@ -53,10 +53,10 @@ it('uses one bounded image query for a page of cars', function () {
 it('reports whether public vehicles exist for empty results', function (string $scenario, array $query, bool $available, int $total) {
     $seller = User::factory()->create();
     if ($scenario === 'available') {
-        Car::factory()->for($seller, 'owner')->create(['price' => 100]);
+        Car::factory()->approved()->for($seller, 'owner')->create(['price' => 100]);
     } elseif ($scenario === 'hidden') {
-        Car::factory()->for($seller, 'owner')->create(['sold_at' => now()]);
-        Car::factory()->for($seller, 'owner')->create()->delete();
+        Car::factory()->approved()->for($seller, 'owner')->create(['sold_at' => now()]);
+        Car::factory()->approved()->for($seller, 'owner')->create()->delete();
     }
 
     $this->get(route('car.index', $query))->assertOk()->assertInertia(fn (Assert $page) => $page
@@ -75,7 +75,7 @@ it('reports whether public vehicles exist for empty results', function (string $
 
 it('checks unfiltered existence only when filtered results are empty', function (array $query, bool $needsExistenceCheck) {
     $seller = User::factory()->create();
-    Car::factory()->for($seller, 'owner')->create(['price' => 100]);
+    Car::factory()->approved()->for($seller, 'owner')->create(['price' => 100]);
 
     DB::enableQueryLog();
     DB::flushQueryLog();

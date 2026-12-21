@@ -21,15 +21,16 @@ class CarController extends Controller
 
         $cars = Car::mostRecent()
             ->filterCars($filters)
-            ->withoutSold()
+            ->publiclyVisible()
             ->orderByDesc('cars.id')
             ->with('representativeImage:id,car_id')
             ->paginate(10)
             ->withQueryString();
+        $cars->getCollection()->each(fn (Car $car) => $car->makeHidden(Car::PRIVATE_MODERATION_FIELDS));
 
         $hasActiveFilters = $filters['priceFrom'] !== null || $filters['priceTo'] !== null;
         $hasAvailableCars = $cars->total() > 0
-            || ($hasActiveFilters && Car::withoutSold()->exists());
+            || ($hasActiveFilters && Car::publiclyVisible()->exists());
 
         return inertia(
             'Car/Index',
@@ -61,11 +62,12 @@ class CarController extends Controller
      */
     public function show(Car $car): Response
     {
-        abort_if($car->sold_at !== null, 404);
+        abort_unless($car->isPubliclyVisible(), 404);
 
         $car->load(['images']);
+        $car->makeHidden(Car::PRIVATE_MODERATION_FIELDS);
         $offer = ! Auth::user() ?
-            null : $car->offers()->byMe()->first();
+            null : $car->offers()->byMe()->nonInvalidated()->first();
 
         return inertia(
             'Car/Show',

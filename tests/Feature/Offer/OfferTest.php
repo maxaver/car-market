@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Notification;
 test('guests cannot make offers', function () {
     $seller = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -25,7 +25,7 @@ test('unverified users cannot make offers', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->unverified()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -41,7 +41,7 @@ test('unverified users cannot make offers', function () {
 test('sellers cannot make offers on their own cars', function () {
     $seller = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -58,7 +58,7 @@ test('users cannot make offers on sold cars', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create([
             'sold_at' => now(),
@@ -77,7 +77,7 @@ test('users cannot make offers on deleted cars', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -96,7 +96,7 @@ test('offers must have an amount greater than zero', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -113,7 +113,7 @@ test('offers cannot exceed the maximum allowed amount', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -130,7 +130,7 @@ test('offers must have an integer amount', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -147,7 +147,7 @@ test('offer amount is required', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -162,7 +162,7 @@ test('users can make an offer of exactly one dollar', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -183,7 +183,7 @@ test('users can make an offer of exactly the maximum allowed amount', function (
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -204,7 +204,7 @@ test('making an offer does not change car ownership', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -225,7 +225,7 @@ test('users cannot make multiple offers on the same car', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     // The bidder has already made an offer.
     $car->offers()->create([
@@ -244,8 +244,8 @@ test('a user can make offers on two different cars.', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $carA = Car::factory()->for($seller, 'owner')->create();
-    $carB = Car::factory()->for($seller, 'owner')->create();
+    $carA = Car::factory()->approved()->for($seller, 'owner')->create();
+    $carB = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $carA), [
@@ -285,7 +285,7 @@ test('a user cannot submit an offer with a negative amount.', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post('/car/'.$car->id.'/offer', [
@@ -300,7 +300,7 @@ test('an invalid offer does not create an offer or notify the seller', function 
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $car), [
@@ -320,7 +320,7 @@ test('a user cannot submit an offer with a non-numeric amount.', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $car), [
@@ -338,7 +338,7 @@ test('a user can submit an offer with whitespace around the amount.', function (
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $car), [
@@ -359,7 +359,7 @@ test('a successful offer notifies the seller once per channel', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $car), [
@@ -382,7 +382,7 @@ test('the seller notification references a persisted offer', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $car), [
@@ -411,7 +411,7 @@ test('a successful offer submission displays a success message.', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $car), [
@@ -425,7 +425,7 @@ test('a submitted offer belongs to the correct car and bidder.', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()->for($seller, 'owner')->create();
+    $car = Car::factory()->approved()->for($seller, 'owner')->create();
 
     $this->actingAs($bidder)
         ->post(route('car.offer.store', $car), [
@@ -445,7 +445,7 @@ test('accepting an offer rejects all other offers on the same car', function () 
     $bidder2 = User::factory()->create();
     $bidder3 = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -478,11 +478,11 @@ test('accepting an offer does not reject offers on other cars', function () {
     $bidder1 = User::factory()->create();
     $bidder2 = User::factory()->create();
 
-    $car1 = Car::factory()
+    $car1 = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
-    $car2 = Car::factory()
+    $car2 = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 
@@ -509,7 +509,7 @@ test('guests cannot accept offers', function () {
     $seller = User::factory()->create();
     $bidder = User::factory()->create();
 
-    $car = Car::factory()
+    $car = Car::factory()->approved()
         ->for($seller, 'owner')
         ->create();
 

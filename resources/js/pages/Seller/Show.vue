@@ -29,7 +29,11 @@
                     <p class="mt-1 text-sm capitalize">{{ car.type }}</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <span
-                            v-if="!car.sold_at && !car.deleted_at"
+                            v-if="
+                                !car.sold_at &&
+                                !car.deleted_at &&
+                                car.moderation_status === 'approved'
+                            "
                             class="rounded-md bg-green-100 px-2 py-1 text-sm font-medium text-green-900"
                             >Active</span
                         ><span
@@ -40,6 +44,15 @@
                             v-if="car.deleted_at"
                             class="rounded-md bg-slate-100 px-2 py-1 text-sm font-medium"
                             >Deleted</span
+                        >
+                        <span
+                            v-if="
+                                !car.sold_at &&
+                                !car.deleted_at &&
+                                car.moderation_status !== 'approved'
+                            "
+                            class="rounded-md bg-slate-100 px-2 py-1 text-sm font-medium capitalize"
+                            >{{ car.moderation_status }}</span
                         >
                     </div>
                 </div>
@@ -72,7 +85,7 @@
         <section aria-labelledby="offers-heading" class="mt-6">
             <h2 id="offers-heading" class="text-xl font-semibold">
                 {{ car.offers.length }}
-                {{ car.offers.length === 1 ? 'offer' : 'offers' }}
+                {{ car.offers.length === 1 ? 'offer' : 'offers' }} total
             </h2>
             <div v-if="car.offers.length" class="mt-4 space-y-3">
                 <Offer
@@ -81,11 +94,7 @@
                     :offer="offer"
                     :car-price="car.price"
                     :eligible="
-                        !needsRefresh &&
-                        !car.sold_at &&
-                        !car.deleted_at &&
-                        !offer.accepted_at &&
-                        !offer.rejected_at
+                        canAcceptOffer(offer.presentation_status, needsRefresh)
                     "
                     @accept="openAccept"
                 />
@@ -151,6 +160,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import Price from '@/components/Price.vue';
 import { formatPrice } from '@/composables/formatPrice.js';
+import { canAcceptOffer } from '@/lib/offerPresentation.js';
 import Offer from './Show/Components/Offer.vue';
 import VehicleImage from './Components/VehicleImage.vue';
 import ConfirmDialog from './Components/ConfirmDialog.vue';

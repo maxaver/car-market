@@ -54,7 +54,7 @@ test('non-owners including administrators remain forbidden across lifecycle stat
     $otherUser->forceFill(['is_admin' => $admin])->save();
     $this->actingAs($otherUser);
 
-    $this->get(route('seller.car.show', $this->car))->assertForbidden();
+    $this->get(route('seller.car.show', $this->car))->assertNotFound();
     $this->get(route('seller.car.edit', $this->car))->assertForbidden();
     foreach (['put', 'patch'] as $method) {
         $this->{$method}(route('seller.car.update', $this->car), $this->updates)->assertForbidden();

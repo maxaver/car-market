@@ -13,7 +13,32 @@
                         >{{ field.label }}
                         <span aria-hidden="true">*</span></label
                     >
+                    <select
+                        v-if="field.name === 'type'"
+                        id="vehicle-type"
+                        v-model="form.type"
+                        required
+                        class="input min-h-11"
+                        :class="{ 'border-red-700': form.errors.type }"
+                        :aria-invalid="Boolean(form.errors.type)"
+                        :aria-describedby="
+                            form.errors.type ? 'vehicle-type-error' : undefined
+                        "
+                    >
+                        <option value="" disabled>Select a type</option>
+                        <option v-if="legacyType" :value="legacyType">
+                            {{ legacyType }} (existing value)
+                        </option>
+                        <option
+                            v-for="option in vehicleTypes"
+                            :key="option.value"
+                            :value="option.value"
+                        >
+                            {{ option.label }}
+                        </option>
+                    </select>
                     <input
+                        v-else
                         :id="`vehicle-${field.name}`"
                         v-model="form[field.name]"
                         type="text"
@@ -82,7 +107,19 @@
 </template>
 
 <script setup>
-const props = defineProps({ form: { type: Object, required: true } });
+import { computed } from 'vue';
+
+const props = defineProps({
+    form: { type: Object, required: true },
+    vehicleTypes: { type: Array, required: true },
+    existingType: { type: String, default: '' },
+});
+const legacyType = computed(() =>
+    props.existingType &&
+    !props.vehicleTypes.some((option) => option.value === props.existingType)
+        ? props.existingType
+        : '',
+);
 const fields = [
     { name: 'year', label: 'Year' },
     { name: 'brand', label: 'Brand' },
