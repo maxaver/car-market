@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ModerationStatus;
+use App\Enums\VehicleType;
 use App\Models\Car;
 use App\Models\User;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +21,7 @@ class SellerCarController extends Controller
     public function create(): Response
     {
         // $this->authorize('create', Listing::class);
-        return inertia('Seller/Create');
+        return inertia('Seller/Create', ['vehicleTypes' => VehicleType::options()]);
     }
 
     /**
@@ -32,7 +34,7 @@ class SellerCarController extends Controller
                 'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
-                'type' => 'required|string|max:255',
+                'type' => ['required', 'string', 'max:255', $this->vehicleTypeRule()],
                 'price' => 'required|integer|min:0|max:4294967295',
             ])
         );
@@ -50,6 +52,7 @@ class SellerCarController extends Controller
             'Seller/Edit',
             [
                 'car' => $car,
+                'vehicleTypes' => VehicleType::options(),
             ]
         );
     }
@@ -66,7 +69,7 @@ class SellerCarController extends Controller
                 'year' => 'required|integer|min:1970|max:'.(date('Y') + 1),
                 'brand' => 'required|string|max:255',
                 'model' => 'required|string|max:255',
-                'type' => 'required|string|max:255',
+                'type' => ['required', 'string', 'max:255', $this->vehicleTypeRule($car->type)],
                 'price' => 'required|integer|min:0|max:4294967295',
             ]);
 
@@ -91,6 +94,15 @@ class SellerCarController extends Controller
 
         return redirect()->route('seller.car.index')
             ->with('success', 'Car was changed!');
+    }
+
+    private function vehicleTypeRule(?string $currentType = null): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($currentType): void {
+            if (! is_string($value) || (! in_array($value, VehicleType::values(), true) && $value !== $currentType)) {
+                $fail('The selected type is invalid.');
+            }
+        };
     }
 
     public function index(Request $request): Response

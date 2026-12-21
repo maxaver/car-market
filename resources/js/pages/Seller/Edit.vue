@@ -14,7 +14,12 @@
             novalidate
             @submit.prevent="submit"
         >
-            <VehicleForm ref="vehicleForm" :form="form" />
+            <VehicleForm
+                ref="vehicleForm"
+                :form="form"
+                :vehicle-types="vehicleTypes"
+                :existing-type="car.type"
+            />
             <div
                 class="mt-6 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:justify-end"
             >
@@ -42,7 +47,10 @@ import { nextTick, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import VehicleForm from './Components/VehicleForm.vue';
-const props = defineProps({ car: { type: Object, required: true } });
+const props = defineProps({
+    car: { type: Object, required: true },
+    vehicleTypes: { type: Array, required: true },
+});
 const vehicleName = `${props.car.year} ${props.car.brand} ${props.car.model}`;
 const form = useForm({
     year: String(props.car.year ?? ''),
